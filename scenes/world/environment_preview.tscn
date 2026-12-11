@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/mountain_horizon.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/solar_sky.gd" id="2"]
+
+[ext_resource type="Script" path="res://scripts/world/cinematic_light_layers.gd" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="GroundMaterial"]
 albedo_color = Color(0.26, 0.32, 0.23, 1)
@@ -38,3 +40,18 @@ rotation_degrees = Vector3(-9, -35, 0)
 current = true
 far = 1600.0
 fov = 65.0
+
+[node name="LanternEast" type="OmniLight3D" parent="."]
+position = Vector3(5, 2.5, 0)
+omni_range = 8.0
+light_energy = 0.0
+
+[node name="LanternWest" type="OmniLight3D" parent="."]
+position = Vector3(-5, 2.5, 0)
+omni_range = 8.0
+light_energy = 0.0
+
+[node name="CinematicLights" type="Node3D" parent="." node_paths=PackedStringArray("solar", "lanterns")]
+script = ExtResource("3")
+solar = NodePath("../SolarSky")
+lanterns = [NodePath("../LanternEast"), NodePath("../LanternWest")]
