@@ -26,17 +26,35 @@ func _ready() -> void:
 	crown.radial_segments = 8
 	_layer(trunk,Color("#514438"),points,scales,2.5)
 	_layer(crown,Color("#344b39"),points,scales,5.8)
+	var upper := CylinderMesh.new()
+	upper.top_radius = 0.08
+	upper.bottom_radius = 1.55
+	upper.height = 5.0
+	upper.radial_segments = 9
+	_layer(upper,Color("#40583d"),points,scales,8.0)
+	var lower := CylinderMesh.new()
+	lower.top_radius = 0.45
+	lower.bottom_radius = 2.5
+	lower.height = 3.2
+	lower.radial_segments = 9
+	_layer(lower,Color("#293e32"),points,scales,4.6)
 func _layer(mesh: Mesh,tint: Color,points: Array[Vector3],scales: Array[float],offset: float) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = tint
 	mat.roughness = 1.0
+	mat.vertex_color_use_as_albedo = true
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
+	mm.use_colors = true
 	mm.instance_count = points.size()
 	for i in range(points.size()):
 		var s := scales[i]
-		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*s),points[i]+Vector3.UP*offset*s))
+		var yaw := float(i) * 2.399963
+		var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE*s)
+		mm.set_instance_transform(i,Transform3D(basis,points[i]+Vector3.UP*offset*s))
+		var variation := 0.82 + 0.18 * sin(float(i) * 1.71)
+		mm.set_instance_color(i, Color(variation, variation, variation))
 	var layer := MultiMeshInstance3D.new()
 	layer.multimesh = mm
 	layer.material_override = mat
