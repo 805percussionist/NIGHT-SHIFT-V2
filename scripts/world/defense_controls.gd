@@ -13,6 +13,8 @@ var _role: OptionButton
 var _buy: Button
 var _cancel: Button
 var _deploy: Button
+var _back_to_build: Button
+var _empty_warning := false
 var _next: Button
 var _restart: Button
 var _repair: Button
@@ -66,7 +68,10 @@ func install(game: Defense) -> void:
 	_build = _action(line,"Build","Preview",game.preview_purchase)
 	_buy = _action(line,"Confirm","Confirm",game.confirm_purchase)
 	_cancel = _action(line,"Cancel","Cancel",game.cancel_purchase)
-	_deploy = _action(line,"Deploy","Start wave",game.deploy)
+	_deploy = _action(line,"Deploy","Start wave",_request_deploy)
+	_back_to_build = _action(line,"BackToBuild","Back to build",func() -> void:
+		_empty_warning = false
+		_refresh())
 	_repair = _action(line,"Repair","Repair",game.repair_gate)
 	_next = _action(line,"Next","Next preparation",game.next_wave)
 	_restart = _action(line,"Restart","Restart run",func() -> void:
@@ -74,11 +79,27 @@ func install(game: Defense) -> void:
 	game.changed.connect(_refresh)
 	game.feedback.connect(func(text: String) -> void:
 		_latest = text
+		if text == "Pad selected":
+			_empty_warning = false
 		_refresh())
 	_refresh()
 
 func set_cinematic(value: bool) -> void:
 	_bar.visible = not value
+	if value and _empty_warning:
+		_empty_warning = false
+		_refresh()
+
+func _request_deploy() -> void:
+	if _game.run.phase != Run.Phase.PREP:
+		return
+	if _game.tower_count() == 0 and not _empty_warning:
+		_empty_warning = true
+		_refresh()
+		return
+	_empty_warning = false
+	_game.deploy()
+	_refresh()
 
 func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -> Button:
 	var button := Button.new()
@@ -101,13 +122,17 @@ func _refresh() -> void:
 			var hint := "Pair Frost with a damage tower." if _game.only_support_towers() else Horde.counterplay_hint(incoming.roles)
 			_forecast.text += " · " + hint
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
-	_build.visible = phase == Run.Phase.PREP and quote == null
-	_deploy.visible = _build.visible
+	if phase != Run.Phase.PREP or quote != null or _game.tower_count() > 0:
+		_empty_warning = false
+	_deploy.visible = phase == Run.Phase.PREP and quote == null
+	_build.visible = _deploy.visible and not _empty_warning
+	_back_to_build.visible = _empty_warning
+	_deploy.text = "Start undefended" if _empty_warning else "Start wave"
 	_buy.visible = quote != null
 	_cancel.visible = quote != null
 	_next.visible = phase == Run.Phase.REPORT
 	_restart.visible = phase == Run.Phase.DEFEAT
-	_repair.visible = phase == Run.Phase.PREP and quote == null and _game.home_health() < 100
+	_repair.visible = _build.visible and _game.home_health() < 100
 	var repair := _game.repair_offer()
 	_repair.disabled = repair <= 0
 	_repair.text = "Repair +%d (%d)" % [repair,repair]
@@ -124,6 +149,8 @@ func _refresh() -> void:
 		var title := Roles.label(quote.role) if quote.target_tier == 1 else "%s · Tier %d" % [Roles.label(quote.role),quote.target_tier]
 		var wallet := "%d credits left after confirming" % funds if funds >= 0 else "Need %d more credits" % -funds
 		_message.text = "%s · %s\n%s" % [_pad_label(quote.pad),title,wallet]
+	elif _empty_warning:
+		_message.text = "No towers placed. Tap Back to build, or start undefended."
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
 	elif phase == Run.Phase.REPORT:
