@@ -68,3 +68,14 @@ A checkpoint date is for reviewing progress; an unpassed milestone doesn't becom
 ## Android playtest approval
 
 After the planned 100-commit checkpoint, run the final validation pass. Do not start creating, building, signing, or exporting an Android APK, even a private test APK, until Gabe explicitly approves the APK step. A commit-count target or a successful test is not approval.
+
+## Approved environmental development direction (2026-12-11)
+
+The village is a persistent, evolving survivor-built Japanese mountain community, not a static map. Preserve the river, terrain, routes, camera continuity and saves. Broad visual stages: survival, establishment, prosperity, civilization; these are not level caps. Buildings, roads, defenses, gardens and infrastructure evolve independently through modular meshes, materials, attachments, damage and repair states. Small upgrades include flowers, wind chimes, laundry, ornaments, occupied windows and resident activity. Environmental Development branches: Terrain, Nature, Atmosphere, Architecture, Lighting, Community. Unlock contextual dust kickup, footprints, gravel displacement, mud splashes, ripples, waterfall mist, wind-reactive vegetation, petals, fireflies, smoke, sparks, runoff and other world effects as relevant upgrades are built. Baseline visuals must already be attractive; graphics quality settings remain independent of progression, with mobile particle/LOD budgets and graceful fallback. Original monochrome psychological-horror inkwork, ambiguous spirals and organic motifs appear subtly on posters, murals, carvings and collectible decor; no copied artwork. Keep inhabited areas welcoming and outskirts unsettling. Use stable asset IDs and persistent upgrade states; no gameplay stat changes from cosmetic variants unless separately specified. Concept art is not runtime proof. Zero new spending.
+
+### Environmental execution sequence (extends P08, A04, V02/V03)
+1. Inventory existing assets and define modular upgrade families, attachment points, provenance and mobile budgets.
+2. Generate and review original village progression concepts and horror decal atlases using free allowances only; register actual files and hashes.
+3. Implement one persistent building upgrade and one contextual terrain effect (dust kickup), with independent graphics controls.
+4. Extend to nature, atmosphere, architecture, lighting and community branches after native visual proof.
+5. Verify before/after views of the same world, save/reload, damage/repair, camera continuity, path readability and Android performance. Keep current slice gate intact; no APK export without explicit approval.
