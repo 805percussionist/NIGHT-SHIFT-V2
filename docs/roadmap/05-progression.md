@@ -47,7 +47,7 @@ These packets are execution instructions and acceptance checks, not a claim of c
 ### P08 | Add restoration progression
 - **Depends:** C08,P01
 - **Owner:** Balance engineer
-- **Deliverable:** Gate practical home improvements by quests and visible conditions, with useful changes, not hidden costs.
+- **Deliverable:** Gate practical home improvements by quests and visible conditions, with useful changes, not hidden costs. Prove one line of the [camp-to-city growth direction](../preproduction/SETTLEMENT_GROWTH_DIRECTION.md).
 - **Accept when:** One improvement affects an actual play decision and persists with a compatible save.
 
 ### P09 | Add replayable challenges and research hooks

@@ -11,7 +11,7 @@ These packets are execution instructions and acceptance checks, not a claim of c
 ### B02 | Implement village upgrades and routes
 - **Depends:** B01,P08,W10
 - **Owner:** Producer and QA
-- **Deliverable:** Extend visual and functional restoration with coherent paths and vegetation without breaking lanes.
+- **Deliverable:** Extend visual and functional restoration toward the [camp-to-city growth direction](../preproduction/SETTLEMENT_GROWTH_DIRECTION.md), with coherent paths and vegetation without breaking lanes.
 - **Accept when:** Playable routes, checkpoint compatibility and useful upgrade effects each have evidence.
 
 ### B03 | Build campaign onboarding and milestones
