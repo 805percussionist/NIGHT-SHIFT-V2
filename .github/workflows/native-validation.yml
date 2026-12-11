@@ -13,6 +13,10 @@ jobs:
       image: barichello/godot-ci:4.5.1
     steps:
       - uses: actions/checkout@v4
+      - name: Install headless font dependencies
+        run: |
+          apt-get update
+          apt-get install -y fontconfig fonts-dejavu-core
       - name: Import and parse
         shell: bash
         run: |
