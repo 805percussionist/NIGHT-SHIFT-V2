@@ -20,6 +20,7 @@ func play(mixed: bool) -> bool:
 	var run := opening.get_node("RunController") as Run
 	var defense := opening.get_node("FirstDefense")
 	var camp := opening.get_node("SettlementGrowth")
+	var forecast := opening.get_node("DefenseControls/Bar/Row/Forecast") as Label
 	run.set_physics_process(false)
 	var plan := "precision/frost" if mixed else "two repeaters"
 	var entries: Array[StringName] = []
@@ -56,6 +57,10 @@ func play(mixed: bool) -> bool:
 		entries.clear()
 		cast.clear()
 		var before: Dictionary = defense.wave_forecast()
+		if wave == 7:
+			ok = ok and forecast.text.contains("Quick pairs")
+		if wave == 10:
+			ok = ok and forecast.text.contains("Brute enters last")
 		if not defense.deploy():
 			printerr(plan," could not deploy ",wave)
 			opening.free()

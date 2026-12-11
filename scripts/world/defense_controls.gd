@@ -138,4 +138,8 @@ func _forecast_line(plan: Dictionary) -> String:
 	var fronts := PackedStringArray()
 	for front in plan.fronts:
 		fronts.append(String(front).capitalize())
-	return ", ".join(groups) + "\n" + "/".join(fronts)
+	var beat: String = plan.get("cadence","")
+	if plan.get("closing_role",&"") == &"brute":
+		beat = "Brute enters last"
+	var route_line := "/".join(fronts)
+	return ", ".join(groups) + "\n" + route_line + (" · "+beat if not beat.is_empty() else "")
