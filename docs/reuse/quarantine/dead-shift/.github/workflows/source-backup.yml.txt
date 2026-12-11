@@ -1,0 +1,29 @@
+name: Source backup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/source-backup.yml']
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir backup
+          git archive --format=zip --prefix=Dead-Shift/ HEAD > backup/Dead-Shift-source.zip
+          git rev-parse HEAD > backup/REVISION.txt
+          git bundle create backup/Dead-Shift-history.bundle --all
+          git bundle verify backup/Dead-Shift-history.bundle
+          unzip -t backup/Dead-Shift-source.zip
+          (cd backup && sha256sum Dead-Shift-source.zip Dead-Shift-history.bundle REVISION.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deadshift-source-backup
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
