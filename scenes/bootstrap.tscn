@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -37,6 +37,8 @@
 [ext_resource type="Script" path="res://scripts/world/village_outskirts.gd" id="21_outskirts"]
 
 [ext_resource type="Script" path="res://scripts/world/village_landmarks.gd" id="22_landmarks"]
+
+[ext_resource type="Script" path="res://scripts/world/river_dressing.gd" id="23_river"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -85,6 +87,9 @@ hour = 10.0
 [node name="ExpansionGround" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.024, 0)
 mesh = SubResource("ExpansionPlane")
+
+[node name="RiverDressing" type="Node3D" parent="."]
+script = ExtResource("23_river")
 
 [node name="VillageLandmarks" type="Node3D" parent="."]
 script = ExtResource("22_landmarks")
