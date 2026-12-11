@@ -2,12 +2,15 @@ extends Node3D
 ## Scenic river adapted from the experimental valley. The main scene owns the
 ## terrain, all defense paths, and lighting; the river adds no collisions.
 const WATER_SHADER := preload("res://scripts/world/river_water.gdshader")
+const FOREST_FLOOR := preload("res://assets/materials/valley_forest_floor.webp")
 const PAVING := preload("res://assets/materials/road_paving.tres")
 const CURVE: Array[Vector2] = [
 	Vector2(-80,27),Vector2(-58,24),Vector2(-40,19),Vector2(-24,15),
 	Vector2(-12,13.4),Vector2(-4,10.8),Vector2(5,11.5),Vector2(13,15.8),
 	Vector2(24,20),Vector2(39,22.3),Vector2(58,27),Vector2(80,30)
 ]
+var _water: ShaderMaterial
+var _sky: Node
 var _spine := PackedVector3Array()
 var _offset := PackedVector3Array()
 var _length := PackedFloat32Array()
@@ -27,15 +30,28 @@ func _ready() -> void:
 		_length.append(running)
 		var along := _spine[mini(i+1,_spine.size()-1)]-_spine[maxi(0,i-1)]
 		_offset.append(along.cross(Vector3.UP).normalized()*(1.65+0.40*sin(running*0.19)+0.23*sin(running*0.63)))
-	var water := ShaderMaterial.new()
-	water.shader = WATER_SHADER
-	_strip("Water",-1.0,1.0,0.075,0.075,water)
-	var bank := PAVING.duplicate() as StandardMaterial3D
-	bank.albedo_color = Color("#6c6758")
-	bank.roughness = 0.94
+	_sky = get_node_or_null("../SolarSky")
+	_water = ShaderMaterial.new()
+	_water.shader = WATER_SHADER
+	_water.set_shader_parameter("flow_time",0.0)
+	_water.set_shader_parameter("night_mix",0.0)
+	_strip("Water",-1.0,1.0,0.075,0.075,_water)
+	var bank := StandardMaterial3D.new()
+	bank.albedo_texture = FOREST_FLOOR
+	bank.albedo_color = Color("#9d9489")
+	bank.uv1_scale = Vector3(2.2,2.2,1.0)
+	bank.roughness = 0.95
 	_strip("NearBank",-1.53,-0.95,0.025,0.093,bank)
 	_strip("FarBank",0.95,1.53,0.093,0.025,bank)
-	_boulders(bank)
+	var stones := PAVING.duplicate() as StandardMaterial3D
+	stones.albedo_color = Color("#6c6758")
+	stones.roughness = 0.94
+	_boulders(stones)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_sky):
+		_water.set_shader_parameter("flow_time",fmod(_sky.visual_elapsed,7200.0))
+		_water.set_shader_parameter("night_mix",_sky.night_feature_weight)
 
 func _on_ground(p: Vector2) -> Vector3:
 	return Vector3(p.x,0,p.y)
@@ -57,6 +73,7 @@ func _strip(label: String, a: float, b: float, low: float, high: float, material
 			geo.add_vertex(_spine[j.x]+_offset[j.x]*(a if side else b)+Vector3.UP*(low if side else high))
 	geo.index()
 	geo.generate_normals()
+	geo.generate_tangents()
 	var instance := MeshInstance3D.new()
 	instance.name = label
 	instance.mesh = geo.commit()
