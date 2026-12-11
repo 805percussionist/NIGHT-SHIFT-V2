@@ -22,7 +22,7 @@ func _ready() -> void:
 		_part(&"Lantern", Vector3(side*7.15,1.64,-3.9), Vector3(0.30,0.33,0.30))
 		for i in range(5):
 			_part(&"SteppingStone", Vector3(side*(7.10+0.43*i),0.016,-3.7-0.37*i), Vector3(0.65,0.075,0.47))
-		var trees: Array[Vector3] = [Vector3(side*11.1,0,-20.7), Vector3(side*14.5,0,-18.0),
+		var trees: Array[Vector3] = [Vector3(side*11.1,0,-20.7), Vector3(side*14.5,0,-20.0),
 			Vector3(side*12.9,0,-10.9), Vector3(side*15.4,0,-4.5)]
 		for i in range(trees.size()):
 			_cedar(trees[i], float(i) * 0.15 + 0.87)

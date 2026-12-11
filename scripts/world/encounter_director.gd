@@ -25,12 +25,18 @@ func bind(run: Run, routes: Dictionary[StringName, Path3D]) -> bool:
 	_run.fixed_tick.connect(_on_tick)
 	return true
 
-func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0) -> bool:
+func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0, active_lanes: Array[StringName] = []) -> bool:
 	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or seed_value < 0 or interval_ticks < 1 or pack_size < 0 or pack_break_ticks < 0:
 		return false
 	var entries: Dictionary[StringName, Vector3] = {}
-	for lane in _routes:
-		var route := _routes[lane]
+	var chosen: Array[StringName] = active_lanes.duplicate()
+	if chosen.is_empty():
+		if _routes.has(&"north"):
+			chosen.append(&"north")
+		else:
+			chosen.assign(_routes.keys())
+	for lane in chosen:
+		var route: Path3D = _routes.get(lane)
 		if lane.is_empty() or not is_instance_valid(route) or route.curve == null or route.curve.point_count < 2:
 			return false
 		var entry := route.to_global(route.curve.get_point_position(0))

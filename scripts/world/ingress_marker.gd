@@ -1,6 +1,7 @@
 extends Node3D
 ## Every route owns its own sign and measured length. Visuals never change navigation.
 @export var entry_name := "NORTH ENTRY"
+@export var label_pixel_size := 0.020
 var length_meters: float:
 	get:
 		return _length_meters
@@ -16,7 +17,7 @@ func _ready() -> void:
 	_label.name = "EntryLabel"
 	_label.position = Vector3(0, 2.12, 0)
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.pixel_size = 0.020
+	_label.pixel_size = label_pixel_size
 	_label.font_size = 32
 	_label.outline_size = 9
 	_label.no_depth_test = true

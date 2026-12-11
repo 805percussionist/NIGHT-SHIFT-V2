@@ -1,6 +1,8 @@
 extends Node3D
 ## Use the native battlefield geometry to frame startup, not authored fixture points.
 const Tactical := preload("res://scripts/camera/tactical_camera.gd")
+const Run := preload("res://scripts/run_controller.gd")
+var _opening_landmarks: PackedVector3Array
 
 func _ready() -> void:
 	var camera := $BootstrapCamera as Tactical
@@ -13,6 +15,7 @@ func _ready() -> void:
 		_append_bounds(landmarks, pad)
 	for part: MeshInstance3D in $RyokanObjective.get_children():
 		_append_bounds(landmarks, part)
+	_opening_landmarks = landmarks.duplicate()
 	if not camera.calibrate_home(landmarks, 16.0 / 9.0, 0.09):
 		push_error("Opening battlefield camera could not calibrate; keeping startup fallback pose.")
 	camera.make_current()
@@ -22,9 +25,13 @@ func _ready() -> void:
 		push_error("Opening cinematic controls could not bind.")
 	$BattlefieldCinema.preview_changed.connect($NorthLane/NorthRoute/Ingress.set_cinematic)
 	var routes: Dictionary[StringName, Path3D] = {&"north": route}
+	routes.merge($ExpansionFronts.routes)
+	$BattlefieldCinema.preview_changed.connect($ExpansionFronts.set_cinematic)
+	$RunController.phase_changed.connect(_unlock_expansion)
+	var pad_roots: Array[Node3D] = [$NorthLane/Pads,$ExpansionFronts.pads]
 	if not $EncounterDirector.bind($RunController, routes):
 		push_error("Opening encounter director could not bind to North Lane.")
-	if $FirstDefense.bind($RunController,$EncounterDirector,route,$NorthLane/Pads,camera):
+	if $FirstDefense.bind($RunController,$EncounterDirector,routes,pad_roots,camera):
 		$BattlefieldTouch.field_tapped.connect($FirstDefense.pick_pad)
 		$DefenseControls.install($FirstDefense)
 		$BattlefieldCinema.preview_changed.connect($DefenseControls.set_cinematic)
@@ -35,3 +42,18 @@ func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void
 	var bounds := mesh.get_aabb()
 	for corner in range(8):
 		landmarks.append(mesh.to_global(bounds.get_endpoint(corner)))
+
+
+func _unlock_expansion(_before: int, after: int) -> void:
+	if after != Run.Phase.PREP or $RunController.wave < 3 or $ExpansionFronts.visible:
+		return
+	$ExpansionFronts.show()
+	var frame := _opening_landmarks.duplicate()
+	for route: Path3D in $ExpansionFronts.routes.values():
+		for p in route.curve.get_baked_points():
+			frame.append(route.to_global(p))
+	for pad: MeshInstance3D in $ExpansionFronts.pads.get_children():
+		_append_bounds(frame,pad)
+	var camera := $BootstrapCamera as Tactical
+	if camera.calibrate_home(frame,16.0/9.0,0.1):
+		$BattlefieldTouch.bind(camera)

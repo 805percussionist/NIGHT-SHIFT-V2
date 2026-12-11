@@ -18,6 +18,7 @@ class Enemy:
 	var hp: int
 	var speed: float
 	var breach: int
+	var route_length: float
 	var wave: int
 	var id: int
 
@@ -30,22 +31,23 @@ var run: Run
 var _director: Director
 var _placement: Placement
 var _camera: Camera3D
-var _route: Path3D
+var _routes: Dictionary[StringName,Path3D] = {}
 var _pads: Dictionary[StringName, MeshInstance3D] = {}
 var _enemies: Dictionary[int, Enemy] = {}
 var _towers: Dictionary[StringName, Tower] = {}
 var _killed := 0
 var _breached := 0
 
-func bind(phase: Run, director: Director, route: Path3D, pads: Node3D, camera: Camera3D) -> bool:
+func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D], pad_roots: Array[Node3D], camera: Camera3D) -> bool:
 	run = phase
 	_director = director
-	_route = route
+	_routes.assign(routes)
 	_camera = camera
 	var names: Array[StringName] = []
-	for pad: MeshInstance3D in pads.get_children():
-		_pads[pad.name] = pad
-		names.append(pad.name)
+	for pads in pad_roots:
+		for pad: MeshInstance3D in pads.get_children():
+			_pads[pad.name] = pad
+			names.append(pad.name)
 	_placement = Placement.new()
 	add_child(_placement)
 	var prices: Dictionary[StringName, int] = {&"ballistic": TOWER_PRICE}
@@ -70,6 +72,8 @@ func pick_pad(pixel: Vector2) -> bool:
 		return false
 	for key in _pads:
 		var pad := _pads[key]
+		if not pad.is_visible_in_tree():
+			continue
 		var local: Vector3 = pad.to_local(hit)
 		var bb := pad.get_aabb().grow(0.22)
 		if local.x >= bb.position.x and local.x <= bb.end.x and local.z >= bb.position.z and local.z <= bb.end.z:
@@ -89,7 +93,7 @@ func inbound_count() -> int: return _director.pending_count()
 func active_count() -> int: return _director.active_count()
 func quote() -> Hud.Quote: return _placement.read_quote()
 func pad_can_build() -> bool:
-	return run.phase == Run.Phase.PREP and _pads.has(selected_pad()) and not _towers.has(selected_pad()) and credits() >= TOWER_PRICE
+	return run.phase == Run.Phase.PREP and _pads.has(selected_pad()) and _pads[selected_pad()].is_visible_in_tree() and not _towers.has(selected_pad()) and credits() >= TOWER_PRICE
 func maximum_progress() -> float:
 	var greatest := 0.0
 	for enemy in _enemies.values():
@@ -109,7 +113,10 @@ func deploy() -> bool:
 	var plan := Horde.wave_plan(run.wave)
 	var roles: Dictionary[StringName,int] = {}
 	roles.assign(plan.roles)
-	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath):
+	var open_lanes: Array[StringName] = [&"north"]
+	if run.wave >= 3:
+		open_lanes.assign(_routes.keys())
+	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath,open_lanes):
 		return false
 	_killed = 0
 	_breached = 0
@@ -143,7 +150,7 @@ func _mount_tower(pad: StringName, _role: StringName, _price: int) -> void:
 	feedback.emit("Repeater built")
 	changed.emit()
 
-func _spawn(wave: int, id: int, role: StringName, _lane: StringName, _entry: Vector3) -> void:
+func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vector3) -> void:
 	var enemy := Enemy.new()
 	enemy.wave = wave
 	enemy.id = id
@@ -151,10 +158,11 @@ func _spawn(wave: int, id: int, role: StringName, _lane: StringName, _entry: Vec
 	enemy.speed = profile.speed
 	enemy.hp = profile.hp
 	enemy.breach = profile.breach
+	enemy.route_length = _routes[lane].curve.get_baked_length()
 	var follower := PathFollow3D.new()
 	follower.rotation_mode = PathFollow3D.ROTATION_NONE
 	follower.loop = false
-	_route.add_child(follower)
+	_routes[lane].add_child(follower)
 	follower.h_offset = Horde.lateral_offset(wave,id)
 	enemy.follower = follower
 	var shape := Slot.new()
@@ -196,7 +204,9 @@ func _target(at: Vector3) -> Enemy:
 		var pos: Vector3 = actor.follower.global_position
 		if Vector2(at.x-pos.x,at.z-pos.z).length_squared() > TOWER_RANGE*TOWER_RANGE:
 			continue
-		if best == null or actor.follower.progress > best.follower.progress or (is_equal_approx(actor.follower.progress,best.follower.progress) and actor.id < best.id):
+		var remaining: float = actor.route_length - actor.follower.progress
+		var best_remaining: float = INF if best == null else best.route_length - best.follower.progress
+		if best == null or remaining < best_remaining or (is_equal_approx(remaining,best_remaining) and actor.id < best.id):
 			best = actor
 	return best
 

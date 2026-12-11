@@ -52,6 +52,16 @@ func _verify() -> void:
 	await press(controls.get_node("Bar/Row/Actions/Next"))
 	await press(controls.get_node("Bar/Row/Actions/Deploy"))
 	check(run.wave == 2 and finish(run) == Run.Phase.REPORT,"wave two loop failed")
+	await press(controls.get_node("Bar/Row/Actions/Next"))
+	var flank := stage.get_node("ExpansionFronts/Pads/EastFlank") as Node3D
+	check(run.wave == 3 and flank.is_visible_in_tree(),"wave three did not reveal the flanks")
+	click(camera.unproject_position(flank.global_position))
+	check(battle.selected_pad() == &"EastFlank","opened flank pad cannot be selected")
+	await press(controls.get_node("Bar/Row/Actions/Build"))
+	await press(controls.get_node("Bar/Row/Actions/Confirm"))
+	check(battle.tower_count() == 3,"flank tower did not install")
+	await press(controls.get_node("Bar/Row/Actions/Deploy"))
+	check(finish(run) == Run.Phase.REPORT and battle.home_health() > 0,"third wave on real flanks failed to clear")
 	stage.free()
 	var losing := Boot.instantiate()
 	root.add_child(losing)
@@ -61,7 +71,7 @@ func _verify() -> void:
 	check(defense.deploy() and finish(losing_run) == Run.Phase.DEFEAT,"no-tower loss did not end the shift")
 	check(defense.credits() == 150 and defense.home_health() == 0,"defeated run received payout or wrong home health")
 	if errors == 0:
-		print("PLAYABLE PASS: real pad selection, quote, cancel, purchase, movement, two clears, one payout each, and a tested defeat.")
+		print("PLAYABLE PASS: real pad selection, quote, cancel, purchase, movement, three clears, one payout per clear, and a tested defeat.")
 	quit(int(errors > 0))
 
 func finish(run: Run) -> int:

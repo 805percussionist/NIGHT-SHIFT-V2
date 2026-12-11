@@ -11,12 +11,13 @@ var _serial := 0
 var _suspended := false
 
 func bind(camera: Camera3D) -> bool:
-	if _rig != null:
-		return false
-	_rig = Rig.new()
-	add_child(_rig)
+	if _rig == null:
+		_rig = Rig.new()
+		add_child(_rig)
+	_contacts.clear()
 	var center := Vector2(camera.global_position.x, camera.global_position.z)
-	return _rig.bind(camera, Rect2(center - Vector2(13, 12), Vector2(26, 24)),
+	var excursion := Vector2(camera.size * 0.34, camera.size * 0.31)
+	return _rig.bind(camera, Rect2(center - excursion, excursion * 2.0),
 		camera.size * 0.60, camera.size * 1.18)
 
 func set_suspended(suspended: bool) -> void:
