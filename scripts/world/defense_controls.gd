@@ -47,6 +47,8 @@ func install(game: Defense) -> void:
 	_forecast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(_forecast)
 	_message = Label.new()
+	_message.name = "PlacementMessage"
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_message)
 	var line := HBoxContainer.new()
@@ -116,8 +118,12 @@ func _refresh() -> void:
 	_build.text = "Preview" if current_tier == 0 else ("Preview upgrade" if upgrade_price > 0 else "Maximum tier")
 	_build.disabled = (not _game.pad_can_build()) if current_tier == 0 else (upgrade_price <= 0)
 	_buy.disabled = quote != null and _game.credits() < quote.price
+	_buy.text = "Confirm · %d" % quote.price if quote != null else "Confirm"
 	if quote != null:
-		_message.text = "Place %s for %d credits? %s." % [Roles.label(quote.role),quote.price,Roles.hint(quote.role)] if quote.target_tier == 1 else "Tier %d · %d credits · more damage, range and speed" % [quote.target_tier,quote.price]
+		var funds := _game.credits()-quote.price
+		var title := Roles.label(quote.role) if quote.target_tier == 1 else "%s · Tier %d" % [Roles.label(quote.role),quote.target_tier]
+		var wallet := "%d credits left after confirming" % funds if funds >= 0 else "Need %d more credits" % -funds
+		_message.text = "%s · %s\n%s" % [_pad_label(quote.pad),title,wallet]
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
 	elif phase == Run.Phase.REPORT:
@@ -127,8 +133,22 @@ func _refresh() -> void:
 	elif phase == Run.Phase.DEFEAT:
 		_message.text = "Gate lost. No clear reward. · %d spent" % _game.last_report().spent
 	else:
-		_message.text = "Tap a pad, choose a tower, then preview." if _game.selected_pad().is_empty() else _latest
+		var selected := _game.selected_pad()
+		var detail := Roles.hint(_game.build_role()) if current_tier == 0 else "Tier %d installed" % current_tier
+		if _latest.begins_with("Gate repaired"):
+			detail = _latest
+		_message.text = "Tap a blue pad beside the road to build." if selected.is_empty() else "%s selected · %s" % [_pad_label(selected),detail]
 
+
+func _pad_label(id: StringName) -> String:
+	match id:
+		&"NorthWestForward": return "West Forward"
+		&"NorthEastForward": return "East Forward"
+		&"NorthWestRear": return "West Rear"
+		&"NorthEastRear": return "East Rear"
+		&"WestFlank": return "West Flank"
+		&"EastFlank": return "East Flank"
+		_: return "Selected Pad"
 
 func _apply_combat_layout(active: bool) -> void:
 	if _active_layout == active:
