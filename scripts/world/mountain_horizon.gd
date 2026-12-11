@@ -1,6 +1,6 @@
 extends Node3D
 @export var world_seed: int = 731
-@export var ridge_segments: int = 128
+@export var ridge_segments: int = 192
 func _ready() -> void:
 	build()
 func build() -> void:
@@ -40,7 +40,7 @@ func build() -> void:
 func point(angle: float,radius: float,height: float,noise: FastNoiseLite) -> Vector3:
 	var x := cos(angle)*radius
 	var z := sin(angle)*radius
-	var relief := 0.65+0.5*noise.get_noise_2d(x,z)
+	var relief := 0.75 + 0.38 * noise.get_noise_2d(x,z) + 0.12 * noise.get_noise_2d(x*3.1,z*3.1)
 	# Lower east and west saddles preserve sunrise and sunset sightlines.
 	var saddle := lerpf(0.42,1.0,smoothstep(0.0,0.65,absf(sin(angle))))
 	return Vector3(x,-2.0+height*relief*saddle,z)
