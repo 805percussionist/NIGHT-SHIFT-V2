@@ -1,0 +1,29 @@
+name: Project backup
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive source and assets
+        run: |
+          mkdir -p backup/assets
+          git bundle create backup/deadshift-source.bundle --all
+          git bundle verify backup/deadshift-source.bundle
+          gh run download 48473227160 -n polyhaven-containers-1k -D backup/assets/polyhaven
+          gh run download 48475982803 -n curated-survival-library -D backup/assets/survival
+          tar -czf backup/deadshift-assets.tar.gz -C backup assets
+          cd backup
+          sha256sum deadshift-source.bundle deadshift-assets.tar.gz > SHA256SUMS
+      - name: Publish durable private repository backup
+        run: |
+          tag="backup-${GITHUB_RUN_ID}"
+          gh release create "$tag" backup/deadshift-source.bundle backup/deadshift-assets.tar.gz backup/SHA256SUMS --title "Project backup $GITHUB_RUN_ID" --notes "Source history and acquired asset archives." --prerelease
