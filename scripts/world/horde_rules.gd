@@ -22,7 +22,20 @@ static func wave_plan(number: int) -> Dictionary:
 	# Late fronts keep their staged intake but increase the size of a reinforcing pack.
 	var pack := mini(28,3+floori(float(developed-2)/9.0))
 	var cap := mini(LATE_ACTIVE_CAP,12+floori(float(developed)*0.20))
-	return {"roles": roles, "total":total, "cap":cap, "spacing":spacing, "pack":pack, "breath":breath}
+	var plan := {"roles": roles, "total":total, "cap":cap, "spacing":spacing, "pack":pack, "breath":breath}
+	# Preserve the first two tutorial rosters and late stress fixture. Vary the
+	# actual pack rhythm on the authored playtest fronts rather than adding units.
+	match wave:
+		3, 4:
+			plan.cadence = "Staggered packs"
+		5, 6:
+			plan.merge({"pack":4,"spacing":9,"breath":34,"cadence":"Tight packs"},true)
+		7, 8:
+			plan.merge({"pack":2,"spacing":9,"breath":25,"cadence":"Quick pairs"},true)
+		9, 10:
+			plan.merge({"pack":5,"spacing":8,"breath":31,"cadence":"Massed packs"},true)
+	return plan
+
 
 static func role_for_slot(wave: int, slot: int) -> StringName:
 	if wave >= 4 and slot % (7 if wave >= 28 else 11) == 5:
