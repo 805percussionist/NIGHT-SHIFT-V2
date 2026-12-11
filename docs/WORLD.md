@@ -1,2 +1,4 @@
 # World and visual direction
 Fictional Japanese mountain settlement; architectural research required before final assets. Ryokan, forest, paths, gardens, houses and communal spaces communicate restoration. Human infected retain plausible proportions. Noir lighting with warm safe-zone lanterns and cool exterior tones. Humor emerges from survivor character and contrast, not cultural caricature. Camera modes: tactical overview and optional cinematic framing; return to prior tactical state. No copied franchise characters or designs.
+
+The battlefield and the working village serve different jobs. The battlefield supports both day and night defense. Daylight is primarily for deliberate construction and settlement improvement; a daytime battle is its own authored phase, not a forced build countdown. Camp, hamlet, town and city grow around the battlefield without blocking attack lanes or turret pads. See [the opening camp proof](preproduction/CAMP_WORLD_PROOF.md).

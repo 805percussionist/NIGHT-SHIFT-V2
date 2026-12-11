@@ -24,6 +24,6 @@
 
 ## Rules for every handoff
 
-Return the packet ID, exact base/result revision, changed paths, command and result, what remains untested, and who owns the next check. A done packet has durable evidence, not just a claim. Preserve prior decisions when they still apply. Put unrelated ideas in a later backlog. No new charges, no silent engine swap, no source reuse from the two older games, and no unapproved public release or upload. Distinguish local authored scope from artifact, signature, Android installation, and actual play.
+Return the packet ID, exact base/result revision, changed paths, command and result, what remains untested, and who owns the next check. A done packet has durable evidence, not just a claim. Preserve prior decisions when they still apply. Put unrelated ideas in a later backlog. No new charges, no silent engine swap, no wholesale import of either older game; small, owner-authorized ports must document origin and pass native V2 tests, and no unapproved public release or upload. Distinguish local authored scope from artifact, signature, Android installation, and actual play.
 
 A checkpoint date is for reviewing progress; an unpassed milestone doesn't become accepted because a date arrives. The roadmap deliberately sets no campaign wave cap and promises no calendar release.

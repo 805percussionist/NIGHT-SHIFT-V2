@@ -26,3 +26,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - **F09:** [The existing risk register](../RISKS.md) names owners and fallbacks. Record actual mitigation evidence at the later named packets.
 - **World, HUD and restoration:** preserve [world design](../WORLD.md), [HUD contract](../HUD_CONTRACT.md), and [settlement design](../SETTLEMENT.md). Use each when its roadmap packet becomes active.
 - Before changing a packet or shared file, fetch current `main` and identify concurrent changes. Keep docs and tests isolated to the assigned paths; never force-push or treat a private chat as a shared lock.
+
+- **W07:** [Opening camp surfaces and cleared pad strip](../preproduction/CAMP_WORLD_PROOF.md) are verified. Retain the separate day/night battlefield and player-paced daytime village work. The W08/V02 lighting and phase integration are separate.
