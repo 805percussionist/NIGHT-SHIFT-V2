@@ -36,7 +36,10 @@ Current gate: vertical slice. Update after each batch with commit and test evide
 | Q04 | P0 | Cross-system integration tests | Open | Clock, civilians, wave overlap, audio, economy and restoration share consistent state |
 | Q05 | P1 | Visual and mobile performance budget | Open | Actual engine renders and stress tests; LOD, instancing, particles and audio budgets |
 | M01 | P1 | Backlog and database reconciliation | Partial | GitHub canonical; Airtable mirror; update evidence each batch; no duplicate records |
+## Feature freeze — owner directive
+No new systems or scope expansion. Finish approved existing systems only. Priority: native validation, combat integration, clock consistency, existing asset placement, audio, camera, HUD, then playtest. New ideas go to post-playtest backlog. Do not mark source integration as runtime verified.
 ## Evidence
+- Shared clock c49c82c; main environment dc390d6; combat director a66ee8f; bootstrap integration a0f26f7. Runtime verification pending.
 - defense zone c5f69cd; terrain 4866489; asset registry 9ece46b; civilian schedule 7114251; siege transition 10f9e95. Source commits only, not runtime verified.
 - Legacy dawn 14/27/52 seconds; fixed 12-second sunset interpolation superseded by authoritative clock fast-forward. New Wave can launch additional waves during active combat; no old 50-wave cap. Recovery only after all active and queued waves resolve.
 - Preserve other game repositories. Update status only on evidence; never count registry entries as imported assets.
