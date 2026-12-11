@@ -1,0 +1,2 @@
+# HUD integration contract
+Read-only state snapshot: phase, wave identifier, health, resources, selected emplacement, threat preview, camera mode and transaction result. Commands: select, preview, confirm, cancel, deploy, pause, camera mode. Gameplay validates commands; HUD never mutates authoritative state. UI must handle rejected commands and stale quotes. Landscape safe areas, readable labels, accessible contrast and optional reduced effects. Separate HUD work remains independent until interface review.
