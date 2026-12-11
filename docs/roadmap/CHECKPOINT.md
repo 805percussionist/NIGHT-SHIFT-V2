@@ -1,6 +1,6 @@
 # Where to resume
 
-**Phase:** Preproduction. **Active next packet:** F08, Choose a device test matrix.
+**Phase:** Vertical slice development. **Active next packet:** W01, Lay out the north lane.
 
 - F01: Independent V2 repository baseline verified at `d5539e9`.
 - F02: [Approved requirements reconciled](../preproduction/BLUEPRINT_RECONCILIATION.md).
@@ -8,18 +8,21 @@
 - F04: [Eight candidate files verified by hash](../preproduction/ASSET_INTAKE.md). No V2 import is implied.
 - F05: [Native landscape Godot boot proven](../preproduction/GODOT_BOOTSTRAP.md) from an asset-free clean checkout.
 - F06: [State and transaction contract written](../preproduction/STATE_CONTRACT.md).
-
 - F07: [Opening builds compared](../preproduction/OPENING_BALANCE_PROBE.md); balance is provisional.
+
+- F08: [Physical device matrix defined](../preproduction/DEVICE_TEST_MATRIX.md); no handset tests claimed.
+- F09: [Risks have owners and fallbacks](../RISKS.md); open risks remain.
+- F10: [Preproduction exit reviewed](../preproduction/EXIT_REVIEW.md); proof construction may begin.
 
 ## Next session, exact handoff
 
-Open F08 in [Foundation](01-foundation.md). Define low, middle and high Android device rows with traceable build, player actions, and measured results. Leave unavailable devices untested. F09 remains independently ready; F10 still gates leaving preproduction. The native boot and balance probe are not a playable slice.
+Open W01 in [World and camera](02-world.md). Build only the north road and four native pads at the [slice coordinates](../preproduction/SLICE_DESIGN.md), with a Godot clearance check. A01 (asset source ledger) and C01 (phase controller) are independently ready. Respect parallel work and keep the approved boundary: no APK, no imported legacy project, no called-complete slice.
 
 Update [progress.json](progress.json) when a result changes, keep this front page and the actual record aligned, and run `python3 tools/roadmap_check.py` before committing. Do not edit completed packets to manufacture completion. A blocker must name what would unblock it.
 
 ## Parallel streams: reuse the existing drafts
 
 - **F07:** [Combat math](../COMBAT_MATH.md), [economy draft](../ECONOMY.md), and the [existing model](../../models/balance.py) are inputs to the verified preproduction probe. The actual Godot balance and two viable in-game builds remain unverified.
-- **F09:** [The existing risk register](../RISKS.md) is the source. Assign owners and mitigation evidence rather than making a competing register.
+- **F09:** [The existing risk register](../RISKS.md) names owners and fallbacks. Record actual mitigation evidence at the later named packets.
 - **World, HUD and restoration:** preserve [world design](../WORLD.md), [HUD contract](../HUD_CONTRACT.md), and [settlement design](../SETTLEMENT.md). Use each when its roadmap packet becomes active.
 - Before changing a packet or shared file, fetch current `main` and identify concurrent changes. Keep docs and tests isolated to the assigned paths; never force-push or treat a private chat as a shared lock.

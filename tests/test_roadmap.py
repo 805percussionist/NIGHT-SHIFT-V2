@@ -1,4 +1,3 @@
-import copy
 import json
 import tempfile
 import unittest
@@ -19,14 +18,12 @@ class RoadmapTests(unittest.TestCase):
         self.assertEqual(active, self.progress["active"])
 
     def test_unready_resume_is_rejected(self):
-        progress = copy.deepcopy(self.progress)
-        progress["active"] = "R07"
+        progress = {"done": {}, "blocked": {}, "active": "W01"}
         with self.assertRaisesRegex(ValueError, "not ready"):
             validate_progress(self.packets, progress)
 
     def test_done_requires_prior_evidence(self):
-        progress = copy.deepcopy(self.progress)
-        progress["done"]["W01"] = "claimed without prerequisites"
+        progress = {"done": {"W01": "claimed without prerequisites"}, "blocked": {}, "active": "F01"}
         with self.assertRaisesRegex(ValueError, "prerequisites remain open"):
             validate_progress(self.packets, progress)
 
