@@ -16,7 +16,7 @@
 
 ## Next session, exact handoff
 
-Open W01 in [World and camera](02-world.md). Build only the north road and four native pads at the [slice coordinates](../preproduction/SLICE_DESIGN.md), with a Godot clearance check. A01 (asset source ledger) and C01 (phase controller) are independently ready. Respect parallel work and keep the approved boundary: no APK, no imported legacy project, no called-complete slice.
+Open W01 in [World and camera](02-world.md). Build only the north road and four native pads at the [slice coordinates](../preproduction/SLICE_DESIGN.md), with a Godot clearance check. [A01 asset ledger](../preproduction/ASSET_LEDGER.md) is verified; A02 (turret import proof) and C01 (phase controller) are independently ready. Respect parallel work and keep the approved boundary: no APK, no imported legacy project, no called-complete slice.
 
 Update [progress.json](progress.json) when a result changes, keep this front page and the actual record aligned, and run `python3 tools/roadmap_check.py` before committing. Do not edit completed packets to manufacture completion. A blocker must name what would unblock it.
 
