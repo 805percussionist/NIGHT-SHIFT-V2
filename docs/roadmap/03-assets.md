@@ -61,3 +61,13 @@ These packets are execution instructions and acceptance checks, not a claim of c
 - **Owner:** Asset engineer and art director
 - **Deliverable:** Collect hashes, actual runtime evidence and rights for approved candidates.
 - **Accept when:** Only assets with evidence move to release registry. Keep backup originals unmodified.
+
+## Approved environmental asset extension (2026-12-11)
+
+- Target planning inventory: 106 environmental assets (6 village concepts, 12 architecture, 24 original horror illustrations, 16 signage, 12 carvings, 16 props, 12 materials, 8 lighting studies). Counts are planning targets, not completed files or a cap.
+- Organize source concepts, architecture, horror illustrations, decals, materials, props and lighting under an environmental asset manifest; record source, generation ID, rights, hash, intended placement, runtime derivative and review status. Keep private source masters out of public exports.
+- Each applicable asset family needs stable IDs, consistent footprint/pivot, modular attachments, upgrade and damage/repair variants, materials, lighting compatibility, LOD and fallback. Preserve existing save compatibility and continuous world geography.
+- Original monochrome psychological-horror artwork remains subtle and contextual; no copied artwork. Survivor craftsmanship and natural beauty dominate inhabited areas.
+- Environmental Development branches: Terrain, Nature, Atmosphere, Architecture, Lighting, Community. Contextual VFX unlock with relevant world upgrades; baseline rendering quality and graphics settings remain independent. Profile particle density, overdraw and mobile frame time.
+- First proof: same camera and location before/after one persistent building upgrade and contextual dust effect; verify reload, path readability and device performance. No concept image counts as runtime proof.
+- Generated source jobs reported complete, pending visual inspection and file intake: village master 825c7771-d5d8-4696-a58b-8cf88a826e30; horror atlas 7191ceec-0240-4a8e-90bb-f5820b3ebd07. Progression sheet fa1f123e-dfc4-45f4-90dd-f1d0c02e3680 submitted, completion not verified here.
