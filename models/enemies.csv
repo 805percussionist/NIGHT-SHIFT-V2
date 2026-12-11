@@ -1,0 +1,4 @@
+id,hp,armor,speed_m_s,reward_cr
+walker,60,0,1.2,8
+runner,40,0,2.4,9
+armored,120,50,0.8,16
