@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -15,6 +15,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/run_controller.tscn" id="8_run"]
 [ext_resource type="Script" path="res://scripts/world/encounter_director.gd" id="9_director"]
+
+[ext_resource type="Script" path="res://scripts/world/first_defense.gd" id="10_defense"]
+[ext_resource type="Script" path="res://scripts/world/defense_controls.gd" id="11_controls"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -59,3 +62,10 @@ script = ExtResource("6_touch")
 
 [node name="EncounterDirector" type="Node" parent="."]
 script = ExtResource("9_director")
+
+[node name="FirstDefense" type="Node3D" parent="."]
+script = ExtResource("10_defense")
+
+[node name="DefenseControls" type="CanvasLayer" parent="."]
+layer = 9
+script = ExtResource("11_controls")

@@ -24,6 +24,12 @@ func _ready() -> void:
 	var routes: Dictionary[StringName, Path3D] = {&"north": route}
 	if not $EncounterDirector.bind($RunController, routes):
 		push_error("Opening encounter director could not bind to North Lane.")
+	if $FirstDefense.bind($RunController,$EncounterDirector,route,$NorthLane/Pads,camera):
+		$BattlefieldTouch.field_tapped.connect($FirstDefense.pick_pad)
+		$DefenseControls.install($FirstDefense)
+		$BattlefieldCinema.preview_changed.connect($DefenseControls.set_cinematic)
+	else:
+		push_error("First defense loop could not bind.")
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()

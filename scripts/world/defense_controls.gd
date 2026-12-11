@@ -1,0 +1,90 @@
+extends CanvasLayer
+## Plain prototype controls. No new UI art, skins, or asset pack.
+const Defense := preload("res://scripts/world/first_defense.gd")
+const Run := preload("res://scripts/run_controller.gd")
+var _game: Defense
+var _stats: Label
+var _message: Label
+var _build: Button
+var _buy: Button
+var _cancel: Button
+var _deploy: Button
+var _next: Button
+var _restart: Button
+var _latest := ""
+
+var _bar: PanelContainer
+
+func install(game: Defense) -> void:
+	_game = game
+	_bar = PanelContainer.new()
+	_bar.name = "Bar"
+	_bar.anchor_left = 0.62
+	_bar.anchor_right = 1.0
+	_bar.offset_right = -14.0
+	_bar.anchor_top = 1
+	_bar.anchor_bottom = 1
+	_bar.offset_top = -120
+	_bar.offset_bottom = -12
+	add_child(_bar)
+	var rows := VBoxContainer.new()
+	rows.name = "Row"
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	_bar.add_child(rows)
+	_stats = Label.new()
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_stats)
+	_message = Label.new()
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_message)
+	var line := HBoxContainer.new()
+	line.name = "Actions"
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_child(line)
+	_build = _action(line,"Build","Preview repeater",game.preview_purchase)
+	_buy = _action(line,"Confirm","Confirm",game.confirm_purchase)
+	_cancel = _action(line,"Cancel","Cancel",game.cancel_purchase)
+	_deploy = _action(line,"Deploy","Start wave",game.deploy)
+	_next = _action(line,"Next","Next preparation",game.next_wave)
+	_restart = _action(line,"Restart","Restart run",func() -> void:
+		get_tree().reload_current_scene())
+	game.changed.connect(_refresh)
+	game.feedback.connect(func(text: String) -> void:
+		_latest = text
+		_refresh())
+	_refresh()
+
+func set_cinematic(value: bool) -> void:
+
+	_bar.visible = not value
+
+func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.text = title
+	button.custom_minimum_size = Vector2(86,44)
+	row.add_child(button)
+	button.pressed.connect(handler)
+	return button
+
+func _refresh() -> void:
+	var phase := _game.run.phase
+	var quote := _game.quote()
+	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
+	_build.visible = phase == Run.Phase.PREP and quote == null
+	_deploy.visible = _build.visible
+	_buy.visible = quote != null
+	_cancel.visible = quote != null
+	_next.visible = phase == Run.Phase.REPORT
+	_restart.visible = phase == Run.Phase.DEFEAT
+	_build.disabled = not _game.pad_can_build()
+	if quote != null:
+		_message.text = "Place repeater for %d credits?" % quote.price
+	elif phase == Run.Phase.DEFENDING:
+		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
+	elif phase == Run.Phase.REPORT:
+		_message.text = "Wave cleared: %d stopped, %d breached  •  +35 credits" % [_game.killed(),_game.breached()]
+	elif phase == Run.Phase.DEFEAT:
+		_message.text = "Gate lost. No clear reward."
+	else:
+		_message.text = "Tap a pad, then preview a repeater." if _game.selected_pad().is_empty() else _latest

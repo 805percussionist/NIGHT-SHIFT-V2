@@ -120,3 +120,13 @@ func _on_phase_changed(_old: int, next: int) -> void:
 func _on_pause_changed(paused: bool) -> void:
 	if paused:
 		cancel_quote()
+
+
+var _last_clear_reward := 0
+
+func award_clear(wave: int, reward: int) -> bool:
+	if not is_instance_valid(_run) or _run.phase != Run.Phase.REPORT or _run.wave != wave or wave <= _last_clear_reward or reward < 0:
+		return false
+	_last_clear_reward = wave
+	_credits += reward
+	return true

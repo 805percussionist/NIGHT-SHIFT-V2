@@ -45,11 +45,15 @@ func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int
 	counts_changed.emit(pending_count(),active_count())
 	return true
 
-func resolve(wave: int, id: int) -> bool:
-	if _run == null or _run.phase != Run.Phase.DEFENDING or _run.simulation_paused or not _queue.resolve(wave,id):
+func resolve(wave: int, id: int, breach_damage: int = 0) -> bool:
+	if _run == null or _run.phase != Run.Phase.DEFENDING or _run.simulation_paused or breach_damage < 0 or not _queue.resolve(wave,id):
 		return false
+	_home_hp = maxi(0, _home_hp - breach_damage)
 	counts_changed.emit(pending_count(),active_count())
 	return true
+
+func home_health() -> int:
+	return _home_hp
 
 func pending_count() -> int:
 	return _queue.pending_count()
@@ -58,6 +62,9 @@ func active_count() -> int:
 	return _queue.active_count()
 
 func _on_tick(_seed: int, tick: int) -> void:
+	if _home_hp == 0:
+		_run.publish_wave_state(pending_count(),active_count(),_home_hp)
+		return
 	if tick % _step_every == 0:
 		var batch := _queue.take_ready(1)
 		for actor in batch:
