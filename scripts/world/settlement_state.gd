@@ -59,14 +59,17 @@ func _spend(ids: Array) -> int:
 		cost += int(PROJECTS[id].cost)
 	return cost
 
-func _read(path: String) -> Dictionary:
+func _raw(path: String) -> Variant:
 	var file := FileAccess.open(path,FileAccess.READ)
 	if file == null or file.get_length() > 4096:
 		return {}
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) != OK:
 		return {}
-	var raw: Variant = json.data
+	return json.data
+
+func _read(path: String) -> Dictionary:
+	var raw: Variant = _raw(path)
 	if not raw is Dictionary or raw.get("format") != FORMAT or not raw.get("projects") is Array:
 		return {}
 	var wave: Variant = raw.get("highest")
@@ -81,10 +84,20 @@ func _read(path: String) -> Dictionary:
 		return {}
 	return {"format":FORMAT,"highest":int(wave),"projects":ids}
 
+func _has_newer_primary() -> bool:
+	var raw: Variant = _raw(_path)
+	if not raw is Dictionary:
+		return false
+	var version: Variant = raw.get("format")
+	return (version is int or version is float) and is_finite(float(version)) and float(version) == floorf(float(version)) and version > FORMAT
+
 func _commit(candidate: Dictionary) -> bool:
 	if _path.is_empty():
 		_record = candidate
 		return true
+	# A supported backup may be readable even when the primary is from a newer build.
+	if _has_newer_primary():
+		return false
 	var tmp := _path + ".stage"
 	var file := FileAccess.open(tmp,FileAccess.WRITE)
 	if file == null:
