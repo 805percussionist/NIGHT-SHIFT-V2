@@ -1,6 +1,6 @@
 {
   "phase": "Vertical slice development",
-  "active": "W02",
+  "active": "W03",
   "done": {
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",
     "F02": "docs/preproduction/BLUEPRINT_RECONCILIATION.md",
@@ -22,7 +22,8 @@
     "A04": "docs/preproduction/MATERIAL_LIBRARY_PROOF.md: two native tiled materials and six texture imports; same-light render and 68.4% source-byte reduction.",
     "A07": "docs/preproduction/TOWER_TIER_SILHOUETTES.md: three grayscale native tower tier shapes validated overhead and low oblique; no stat or origin changes.",
     "A09": "docs/preproduction/ASSET_EXPORT_AUDIT.md: native resource-only export verified against exclusions and registered asset notices; Android not exported.",
-    "W01": "docs/preproduction/NORTH_LANE_PROOF.md: native startup scene loads 29 m north route and four blueprint pads with 1.2 m road clearance; route and pads frame at startup."
+    "W01": "docs/preproduction/NORTH_LANE_PROOF.md: native startup scene loads 29 m north route and four blueprint pads with 1.2 m road clearance; route and pads frame at startup.",
+    "W02": "docs/preproduction/RYOKAN_OBJECTIVE_PROOF.md: actual startup render shows the open gate, approach and protected ryokan; 256 m scaffold and gate clearance verified."
   },
   "blocked": {}
 }

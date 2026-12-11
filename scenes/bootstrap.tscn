@@ -1,15 +1,25 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/ryokan_objective.tscn" id="2_home"]
+
+[sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
+albedo_color = Color(0.17, 0.22, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="ExpansionPlane"]
+material = SubResource("ExpansionTerrain")
+size = Vector2(256, 256)
 
 [node name="Bootstrap" type="Node3D"]
 
 [node name="BootstrapCamera" type="Camera3D" parent="."]
-position = Vector3(0, 29, 4)
+position = Vector3(0, 29, 7)
 rotation_degrees = Vector3(-54, 0, 0)
 projection = 1
 current = true
-size = 32.0
+size = 38.0
 
 
 [node name="NorthLane" parent="." instance=ExtResource("1_lane")]
@@ -17,3 +27,9 @@ size = 32.0
 [node name="BlockoutSun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-58, -28, 0)
 light_energy = 1.0
+
+[node name="RyokanObjective" parent="." instance=ExtResource("2_home")]
+
+[node name="ExpansionGround" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.024, 0)
+mesh = SubResource("ExpansionPlane")

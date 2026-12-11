@@ -1,0 +1,157 @@
+[gd_scene load_steps=23 format=3]
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+albedo_color = Color(0.24, 0.12, 0.075, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.7, 0.54, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="roof"]
+albedo_color = Color(0.115, 0.145, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.32, 0.35, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.88, 0.63, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="accent"]
+albedo_color = Color(0.6, 0.29, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_ProtectedHome"]
+material = SubResource("wall")
+size = Vector3(8.3, 2.8, 5.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Foundation"]
+material = SubResource("stone")
+size = Vector3(8.7, 0.24, 6.2)
+
+[sub_resource type="BoxMesh" id="Mesh_RidgeWest"]
+material = SubResource("roof")
+size = Vector3(5.1, 0.28, 6.8)
+
+[sub_resource type="BoxMesh" id="Mesh_RidgeEast"]
+material = SubResource("roof")
+size = Vector3(5.1, 0.28, 6.8)
+
+[sub_resource type="BoxMesh" id="Mesh_RidgeCap"]
+material = SubResource("roof")
+size = Vector3(0.42, 0.32, 6.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Entry"]
+material = SubResource("timber")
+size = Vector3(1.9, 2.09, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_GateLeft"]
+material = SubResource("timber")
+size = Vector3(0.46, 2.8, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_GateRight"]
+material = SubResource("timber")
+size = Vector3(0.46, 2.8, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_GateHeader"]
+material = SubResource("accent")
+size = Vector3(5.45, 0.32, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_GateRoof"]
+material = SubResource("roof")
+size = Vector3(5.9, 0.2, 1.16)
+
+[sub_resource type="BoxMesh" id="Mesh_WestScreen"]
+material = SubResource("stone")
+size = Vector3(2.4, 1.08, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_EastScreen"]
+material = SubResource("stone")
+size = Vector3(2.4, 1.08, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_WindowWest"]
+material = SubResource("paper")
+size = Vector3(1.5, 0.94, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_WindowEast"]
+material = SubResource("paper")
+size = Vector3(1.5, 0.94, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_LanternWest"]
+material = SubResource("paper")
+size = Vector3(0.28, 0.42, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_LanternEast"]
+material = SubResource("paper")
+size = Vector3(0.28, 0.42, 0.32)
+
+[node name="RyokanObjective" type="Node3D"]
+
+[node name="ProtectedHome" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.45, 2.6)
+mesh = SubResource("Mesh_ProtectedHome")
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 2.6)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="RidgeWest" type="MeshInstance3D" parent="."]
+position = Vector3(-2.2, 3.58, 2.6)
+rotation_degrees = Vector3(0,0,23)
+mesh = SubResource("Mesh_RidgeWest")
+
+[node name="RidgeEast" type="MeshInstance3D" parent="."]
+position = Vector3(2.2, 3.58, 2.6)
+rotation_degrees = Vector3(0,0,-23)
+mesh = SubResource("Mesh_RidgeEast")
+
+[node name="RidgeCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.55, 2.6)
+mesh = SubResource("Mesh_RidgeCap")
+
+[node name="Entry" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.13, -0.38)
+mesh = SubResource("Mesh_Entry")
+
+[node name="GateLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-2.3, 1.4, -3)
+mesh = SubResource("Mesh_GateLeft")
+
+[node name="GateRight" type="MeshInstance3D" parent="."]
+position = Vector3(2.3, 1.4, -3)
+mesh = SubResource("Mesh_GateRight")
+
+[node name="GateHeader" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.78, -3)
+mesh = SubResource("Mesh_GateHeader")
+
+[node name="GateRoof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.04, -3)
+mesh = SubResource("Mesh_GateRoof")
+
+[node name="WestScreen" type="MeshInstance3D" parent="."]
+position = Vector3(-3.78, 0.54, -3)
+mesh = SubResource("Mesh_WestScreen")
+
+[node name="EastScreen" type="MeshInstance3D" parent="."]
+position = Vector3(3.78, 0.54, -3)
+mesh = SubResource("Mesh_EastScreen")
+
+[node name="WindowWest" type="MeshInstance3D" parent="."]
+position = Vector3(-2.57, 1.6, -0.4)
+mesh = SubResource("Mesh_WindowWest")
+
+[node name="WindowEast" type="MeshInstance3D" parent="."]
+position = Vector3(2.57, 1.6, -0.4)
+mesh = SubResource("Mesh_WindowEast")
+
+[node name="LanternWest" type="MeshInstance3D" parent="."]
+position = Vector3(-2.3, 2.22, -3.36)
+mesh = SubResource("Mesh_LanternWest")
+
+[node name="LanternEast" type="MeshInstance3D" parent="."]
+position = Vector3(2.3, 2.22, -3.36)
+mesh = SubResource("Mesh_LanternEast")
