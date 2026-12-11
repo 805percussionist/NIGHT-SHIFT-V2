@@ -1,0 +1,2 @@
+# Settlement design draft
+Persistent restoration independent of expedition defeat. Catalog slots: vegetation, paths, exterior lighting, roof finishes, houses, gardens, interiors. Each item has stable ID, footprint, cost, prerequisite and visual preview. Cosmetic placement cannot obstruct required combat routes. Strategic unlocks are earned through play. Test persistence, undo, collision and accessibility.
