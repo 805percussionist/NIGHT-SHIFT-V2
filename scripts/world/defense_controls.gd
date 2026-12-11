@@ -3,6 +3,7 @@ extends CanvasLayer
 const Defense := preload("res://scripts/world/first_defense.gd")
 const Run := preload("res://scripts/run_controller.gd")
 const Roles := preload("res://scripts/world/tower_roles.gd")
+const Horde := preload("res://scripts/world/horde_rules.gd")
 var _game: Defense
 var _stats: Label
 var _message: Label
@@ -28,7 +29,7 @@ func install(game: Defense) -> void:
 	_bar.offset_right = -14.0
 	_bar.anchor_top = 1
 	_bar.anchor_bottom = 1
-	_bar.offset_top = -120
+	_bar.offset_top = -136
 	_bar.offset_bottom = -12
 	add_child(_bar)
 	var rows := VBoxContainer.new()
@@ -89,7 +90,10 @@ func _refresh() -> void:
 	var quote := _game.quote()
 	_forecast.visible = phase == Run.Phase.PREP
 	if _forecast.visible:
-		_forecast.text = _forecast_line(_game.wave_forecast())
+		var incoming := _game.wave_forecast()
+		_forecast.text = _forecast_line(incoming)
+		if quote == null:
+			_forecast.text += "\n" + Horde.counterplay_hint(incoming.roles)
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
 	_build.visible = phase == Run.Phase.PREP and quote == null
 	_deploy.visible = _build.visible
