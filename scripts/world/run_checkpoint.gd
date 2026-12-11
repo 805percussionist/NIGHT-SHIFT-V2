@@ -8,6 +8,7 @@ var _game: Defense
 var _store: Store
 var _existing: Dictionary = {}
 var _writable := false
+var _warned := false
 
 func bind(game: Defense) -> void:
 	_game = game
@@ -42,9 +43,15 @@ func _save_safe() -> void:
 	if not _writable or _store == null:
 		return
 	var payload := _game.checkpoint_snapshot()
-	if not payload.is_empty() and _store.write(payload):
+	if payload.is_empty():
+		return
+	if _store.write(payload):
 		_existing = payload
+		_warned = false
 		availability_changed.emit()
+	elif not _warned:
+		_warned = true
+		_game.feedback.emit("Newer save left untouched" if _store.has_newer_primary() else "Could not save this preparation.")
 
 
 func choice_pending() -> bool:

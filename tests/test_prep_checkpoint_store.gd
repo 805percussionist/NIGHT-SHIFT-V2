@@ -26,6 +26,7 @@ func _verify() -> void:
 	file.store_string('{"version":90}')
 	file.close()
 	ok = ok and db.read().credits==103 and db.read().gate==61 and db.read().towers[0].tier==2
+	ok = ok and not db.write(next) and FileAccess.get_file_as_string(path)=='{"version":90}'
 	for suffix in ["",".bak",".stage",".bak.stage"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
 	if ok:

@@ -51,7 +51,7 @@ func read() -> Dictionary:
 
 func write(raw: Dictionary) -> bool:
 	var clean := validate(raw)
-	if clean.is_empty() or _path.is_empty():
+	if clean.is_empty() or _path.is_empty() or has_newer_primary():
 		return false
 	var tmp := _path+".stage"
 	var file := FileAccess.open(tmp,FileAccess.WRITE)
@@ -70,11 +70,18 @@ func write(raw: Dictionary) -> bool:
 			return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),absolute)==OK
 
+func has_newer_primary() -> bool:
+	var raw: Variant = _raw_file(_path)
+	return raw is Dictionary and _whole(raw.get("version"),SCHEMA+1,2147483647)
+
 func _read_file(path: String) -> Dictionary:
+	return validate(_raw_file(path))
+
+func _raw_file(path: String) -> Variant:
 	var file := FileAccess.open(path,FileAccess.READ)
 	if file==null or file.get_length()>8192:
 		return {}
 	var json := JSON.new()
 	if json.parse(file.get_as_text())!=OK:
 		return {}
-	return validate(json.data)
+	return json.data
