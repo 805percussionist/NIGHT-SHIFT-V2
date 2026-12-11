@@ -1,0 +1,2 @@
+# Architecture proposal
+Native Node3D battlefield, Camera3D, 3D actors and turret mounts. Separate authoritative run state, encounter director, targeting, damage, economy, placement, settlement and save services. Typed resources with stable IDs. UI observes state and submits commands. Seeded encounters, bounded simulation, completion when spawn queue and living enemies are empty. Versioned atomic saves and migration.
