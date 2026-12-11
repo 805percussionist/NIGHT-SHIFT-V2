@@ -1,6 +1,6 @@
 # Night Shift V2 | What is actually playable
 
-**Decision:** Finish and prove the existing slice before expanding it. W10 stays open; 41 of 100 roadmap packets have accepted evidence. This is not a claim that the slice or game is complete.
+**Decision:** Finish and prove the existing slice before expanding it. [W10 desktop art proof](../preproduction/W10_ART_PROOF.md) is recorded; 42 of 100 roadmap packets have accepted evidence. This is not a claim that the slice or game is complete.
 
 ## Evidence boundary
 
@@ -23,7 +23,7 @@
 
 ## Order of operations
 
-1. Close W10's reproducible world/readability proof. Keep commit, test results, and native captures together. Capture opening tactical day/night, live enemy silhouette, a built tower, and the unlocked camp.
+1. W10 has pinned opening day/night, live enemies, a built tower, camera restore and separate camp evidence. Continue with U04: short contextual build/deploy cues that returning players can skip.
 2. Ask for approval to export **one** new Android candidate. Identify its exact commit, compare its package manifest/resources to 005, verify upgrade signature, and name the differences. No APK build is authorized by the roadmap itself.
 3. Test that candidate on the phone. Run Wave 1 start-to-recap and the tower/camera controls, then load existing settlement progress or reach Wave 5 and prove the visible unlock path plus Continue. Only fix what blocks that loop before starting additional variants.
 4. Return to the remaining approved slice requirements once the proof is accepted. Keep other artwork, deeper camera modes and new content in the backlog, not the feature count.

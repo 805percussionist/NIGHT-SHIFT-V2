@@ -1,6 +1,6 @@
 {
   "phase": "Vertical slice development",
-  "active": "W10",
+  "active": "U04",
   "done": {
     "W08": "docs/preproduction/STARTER_LANE_READABILITY.md: same-camera day/dusk paving and gate-light comparison, plus bounded dusk lights.",
     "W09": "docs/preproduction/STARTER_LANE_READABILITY.md: rendered a live wave with one tower, nearest threat, gate and pad at standard and maximum zoom.",
@@ -42,7 +42,8 @@
     "C06": "docs/preproduction/TOWER_ROLES_PROOF.md: Repeater, Precision and Frost are buyable; live armor penetration, movement slow and positive tier progression verified.",
     "C07": "docs/preproduction/GATE_REPAIR_LEDGER.md and docs/preproduction/LEGACY_NIGHTFALL_REUSE.md: repairs/spend/earnings and defeat-safe checkpoint verified in the mounted game.",
     "C08": "docs/preproduction/LEGACY_NIGHTFALL_REUSE.md: versioned write/backup/restore verified, including damage and the original tower tiers; future primary retained.",
-    "C09": "docs/preproduction/OPENING_RECOVERY_PROOF.md: two distinct ten-wave openings and an affordable recovery from a weak Frost-only setup verified."
+    "C09": "docs/preproduction/OPENING_RECOVERY_PROOF.md: two distinct ten-wave openings and an affordable recovery from a weak Frost-only setup verified.",
+    "W10": "docs/preproduction/W10_ART_PROOF.md: six native Godot 4.5.1 day/night frames, measured starter geometry, named camera markers, exact tactical restoration, and reproducible fixture; no Android or final-art sign-off."
   },
   "blocked": {}
 }

@@ -21,3 +21,7 @@ Keep cumulative counts across batches of the same session. Record verified chang
 - Cumulative distinct automated tests: 22 native Godot suites + 15 Python tests = 37. This batch reran 17 native suites (nine new to the running tracker) and the same 15 Python tests. No double counting of reruns.
 - One cumulative resolved project defect (previous unbound solar clock). This batch improved authored roof appearance after inspection; not counted as a resolved gameplay bug. Roadmap: 41/100 accepted packets; W10 next.
 - No new spending or generation credits used; no APK export. Native headless regression passed, and an offline geometry review was rendered and inspected; Godot 4.5.1, GPU rendering, actual valley pixels and Android frame-time evidence remain open.
+
+## 2026-12-11 — W10 native scene lock
+
+- Pinned the startup scene on `930c165`. [W10 proof](../preproduction/W10_ART_PROOF.md) includes six actual Godot 4.5.1 frames and a reproducible capture script. Eight related native suites and 15 Python tests passed. Roadmap advances to 42/100; U04 next. No scene edits, generated art, APK export, or Android verification.
