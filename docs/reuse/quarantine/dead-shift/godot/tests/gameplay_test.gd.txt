@@ -1,0 +1,83 @@
+extends SceneTree
+
+const GENERATED_ASSETS := ["turret", "ravenhold", "residence", "survivor", "homestead"]
+
+var failures := 0
+var checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if ok:
+		print("PASS: ", label)
+	else:
+		failures += 1
+		push_error("FAIL: " + label)
+
+func _run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	for asset in GENERATED_ASSETS:
+		check(ResourceLoader.exists("res://assets/generated/" + asset + ".glb"), "imported GLB: " + asset)
+		check(game.find_child("Generated_" + asset,true,false) != null, "attached model: " + asset)
+	check(game.hp == 100.0, "initial health")
+	check(game.credits == 0, "initial credits")
+	check(game.upgrade_buttons.size() == 4, "upgrade buttons")
+	game._purchase(0)
+	check(game.fire_tier == 0, "reject unaffordable upgrade")
+	game.credits = 100
+	game._purchase(0)
+	check(game.fire_tier == 1 and game.credits == 85, "fire upgrade and debit")
+	game._purchase(1)
+	check(game.armor_tier == 1 and game.credits == 70, "armor upgrade and debit")
+	game._purchase(2)
+	check(game.range_tier == 1 and game.credits == 55, "range upgrade and debit")
+	game.delay = 0.0
+	game._process(0.01)
+	check(game.wave == 1 and game.enemies.size() == 6, "first wave spawn")
+	var target = game.enemies[0]
+	target.position = game.survivor.position + Vector3(0,0,-2)
+	game.cooldown = 0.0
+	game._process(0.01)
+	check(game.kills == 1 and game.credits == 60 and game.enemies.size() == 5, "kill reward")
+	var attacker = game.enemies[0]
+	attacker.position = game.survivor.position + Vector3(0,0,-0.5)
+	game.cooldown = 10.0
+	var previous_hp: float = game.hp
+	game._process(0.1)
+	check(game.hp < previous_hp, "infected melee damage")
+	for level in range(3):
+		game._apply_graphics(level)
+		check(game.graphics_level == level, "graphics preset %d" % level)
+	game.credits = 100000
+	for i in range(20):
+		game._purchase(0)
+	check(game.fire_tier == game.MAX_UPGRADE_TIER, "fire upgrade cap")
+	var capped_credits: int = game.credits
+	game._purchase(0)
+	game._purchase(-1)
+	game._purchase(99)
+	check(game.credits == capped_credits, "reject capped and invalid upgrades")
+	game.hp = 0
+	game._process(0.01)
+	check(game.restart_button.visible, "defeat restart visible")
+	var before: int = game.credits
+	game._purchase(0)
+	check(game.credits == before, "defeat purchase lockout")
+	game.free()
+	var restarted = load("res://main.tscn").instantiate()
+	root.add_child(restarted)
+	restarted.set_process(false)
+	check(restarted.hp == 100.0 and restarted.credits == 0, "fresh scene resets health and credits")
+	check(restarted.enemies.is_empty() and restarted.fire_tier == 0, "fresh scene resets enemies and upgrades")
+	for button in restarted.upgrade_buttons:
+		check(is_instance_valid(button) and button.custom_minimum_size.y >= 0.0, "upgrade control exists")
+	var director = restarted.find_children("*", "Camera3D", true, false)
+	check(not director.is_empty(), "camera exists after restart")
+	restarted.free()
+	print("GAMEPLAY TEST RESULTS: %d/%d passed" % [checks - failures, checks])
+	print("GAMEPLAY TEST FAILURES: ", failures)
+	quit(1 if failures else 0)
