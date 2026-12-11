@@ -38,6 +38,7 @@ func _ready() -> void:
 	lower.height = 3.2
 	lower.radial_segments = 9
 	_layer(lower,Color("#293e32"),points,scales,4.6)
+	_build_understory(rng)
 func _layer(mesh: Mesh,tint: Color,points: Array[Vector3],scales: Array[float],offset: float) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = tint
@@ -59,3 +60,20 @@ func _layer(mesh: Mesh,tint: Color,points: Array[Vector3],scales: Array[float],o
 	layer.multimesh = mm
 	layer.material_override = mat
 	add_child(layer)
+
+func _build_understory(rng: RandomNumberGenerator) -> void:
+	var points: Array[Vector3] = []
+	var scales: Array[float] = []
+	for i in range(600):
+		var x := rng.randf_range(-165.0,165.0)
+		var z := rng.randf_range(-165.0,165.0)
+		if absf(x) < 86.0 and z > -120.0: continue
+		var y: float = terrain.call("elevation",x,z) if terrain else 0.0
+		points.append(Vector3(x,y,z))
+		scales.append(rng.randf_range(0.5,1.4))
+	var shrub := SphereMesh.new()
+	shrub.radius = 0.9
+	shrub.height = 1.1
+	shrub.radial_segments = 6
+	shrub.rings = 4
+	_layer(shrub,Color("#526044"),points,scales,0.4)
