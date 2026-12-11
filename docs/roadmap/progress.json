@@ -1,6 +1,6 @@
 {
   "phase": "Vertical slice development",
-  "active": "C09",
+  "active": "W08",
   "done": {
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",
     "F02": "docs/preproduction/BLUEPRINT_RECONCILIATION.md",
@@ -35,7 +35,8 @@
     "C05": "docs/preproduction/TOWER_TARGETING_PROOF.md: native gate blockers, range and deterministic remaining-distance priority verified; proof-wave roster resolves exactly once.",
     "C06": "docs/preproduction/TOWER_ROLES_PROOF.md: Repeater, Precision and Frost are buyable; live armor penetration, movement slow and positive tier progression verified.",
     "C07": "docs/preproduction/GATE_REPAIR_LEDGER.md and docs/preproduction/LEGACY_NIGHTFALL_REUSE.md: repairs/spend/earnings and defeat-safe checkpoint verified in the mounted game.",
-    "C08": "docs/preproduction/LEGACY_NIGHTFALL_REUSE.md: versioned write/backup/restore verified, including damage and the original tower tiers; future primary retained."
+    "C08": "docs/preproduction/LEGACY_NIGHTFALL_REUSE.md: versioned write/backup/restore verified, including damage and the original tower tiers; future primary retained.",
+    "C09": "docs/preproduction/OPENING_RECOVERY_PROOF.md: two distinct ten-wave openings and an affordable recovery from a weak Frost-only setup verified."
   },
   "blocked": {}
 }
