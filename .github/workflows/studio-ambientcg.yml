@@ -1,0 +1,51 @@
+name: Studio ambientCG acquisition
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/studio-ambientcg.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import urllib.request as u, urllib.parse as p, json, pathlib, hashlib, zipfile, io, time
+          root=pathlib.Path('studio-ambientcg'); root.mkdir()
+          manifest=[]; seen=set(); hashes=set(); total=0
+          def get(url,limit):
+              with u.urlopen(u.Request(url,headers={'User-Agent':'PROTIPSiE-Studio/1.0'}),timeout=45) as f:
+                  return f.read(limit+1)
+          for kind,query in [('material',q) for q in ['wood','stone','moss','gravel','roof','plaster','metal','fabric','glass','mud','brick','water','bark','concrete']]+[('3d-model','')]:
+              try:
+                  url='https://ambientcg.com/api/v3/assets?'+p.urlencode(dict(type=kind,q=query,limit=4,include='title,downloads'))
+                  for a in json.loads(get(url,4000000)).get('assets',[]):
+                      aid=a['id']
+                      if aid in seen: continue
+                      options=[d for d in a.get('downloads',[]) if d.get('extension')=='zip' and (d.get('attributes')=='1K-JPG' or kind=='3d-model') and 0<d.get('size',0)<=25000000]
+                      if not options: continue
+                      d=min(options,key=lambda x:x['size'])
+                      if total+d['size']>350000000: continue
+                      b=get(d['url'],25000000)
+                      if len(b)>25000000 or not zipfile.is_zipfile(io.BytesIO(b)): continue
+                      h=hashlib.sha256(b).hexdigest()
+                      if h in hashes: continue
+                      name=aid+'.zip'; (root/name).write_bytes(b)
+                      seen.add(aid); hashes.add(h); total+=len(b)
+                      manifest.append(dict(id=aid,source=d['url'],license='CC0',sha256=h,bytes=len(b),path=name))
+                      print('ACQUIRED',aid,len(b),flush=True)
+                      time.sleep(0.5)
+              except Exception as e: print('ERROR',query,str(e),flush=True)
+          (root/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          print('TOTAL',len(manifest),total)
+          if not manifest: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-ambientcg
+          path: studio-ambientcg/
+          retention-days: 7
