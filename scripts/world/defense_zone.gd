@@ -1,4 +1,6 @@
 extends Node3D
+const TIMBER_MATERIAL = preload("res://assets/materials/timber.tres")
+const PAVING_MATERIAL = preload("res://assets/materials/paving.tres")
 ## Provisional meter-scale layout. Keep all progression props visible during development.
 const WIDTH: float = 180.0
 const DEPTH: float = 220.0
@@ -73,7 +75,12 @@ func _piece(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.roughness = 0.9
-	instance.material_override = material
+	if tint == Color("#45372c") or tint == Color("#483b30"):
+		instance.material_override = TIMBER_MATERIAL
+	elif tint == Color("#777363") or tint == Color("#66645b") or tint == Color("#8b8575"):
+		instance.material_override = PAVING_MATERIAL
+	else:
+		instance.material_override = material
 	add_child(instance)
 	instance.position = at
 	return instance
