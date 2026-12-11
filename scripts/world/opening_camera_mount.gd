@@ -37,6 +37,7 @@ func _ready() -> void:
 	if $FirstDefense.bind($RunController,$EncounterDirector,routes,pad_roots,camera):
 		$BattlefieldTouch.field_tapped.connect($FirstDefense.pick_pad)
 		$DefenseControls.install($FirstDefense)
+		$RunCheckpoint.bind($FirstDefense)
 		$FirstDefense.preparation_restored.connect(func() -> void:
 			_unlock_expansion(-1,Run.Phase.PREP)
 			_refresh_front_signs(-1,Run.Phase.PREP))

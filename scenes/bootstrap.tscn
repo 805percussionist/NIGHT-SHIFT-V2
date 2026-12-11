@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -23,6 +23,8 @@
 
 [ext_resource type="Script" path="res://scripts/world/settlement_growth.gd" id="13_settlement"]
 [ext_resource type="Script" path="res://scripts/world/village_panel.gd" id="14_village"]
+
+[ext_resource type="Script" path="res://scripts/world/run_checkpoint.gd" id="15_checkpoint"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -84,3 +86,6 @@ script = ExtResource("13_settlement")
 [node name="VillagePanel" type="CanvasLayer" parent="."]
 layer = 10
 script = ExtResource("14_village")
+
+[node name="RunCheckpoint" type="Node" parent="."]
+script = ExtResource("15_checkpoint")

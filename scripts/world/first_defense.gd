@@ -16,6 +16,7 @@ const FIRE_TICKS := 10
 const WAVE_REWARD := 35
 signal changed
 signal preparation_restored
+signal checkpoint_wanted
 signal feedback(text: String)
 
 class Enemy:
@@ -140,6 +141,7 @@ func repair_gate() -> bool:
 	_wave_repaired += points
 	feedback.emit("Gate repaired +%d" % points)
 	changed.emit()
+	checkpoint_wanted.emit()
 	return true
 
 func last_report() -> Dictionary:
@@ -231,6 +233,8 @@ func _mount_tower(pad: StringName, role: StringName, price: int) -> void:
 	_towers[pad] = tower
 	feedback.emit("%s built" % Roles.label(role))
 	changed.emit()
+	if price>0:
+		checkpoint_wanted.emit()
 
 
 func _upgrade_tower(pad: StringName, tier: int, price: int) -> void:
@@ -251,6 +255,8 @@ func _upgrade_tower(pad: StringName, tier: int, price: int) -> void:
 	tower.flash.position.y = 1.53 if tier == 2 else 1.89
 	feedback.emit("%s upgraded to tier %d" % [Roles.label(tower.role),tier])
 	changed.emit()
+	if price>0:
+		checkpoint_wanted.emit()
 
 func _set_tower_stats(tower: Tower, tier: int) -> void:
 	var stats := Roles.stats(tower.role,tier)
@@ -337,6 +343,8 @@ func _phase_changed(_before: int, after: int) -> void:
 	elif after == Run.Phase.REPORT:
 		var earned := WAVE_REWARD if _placement.award_clear(run.wave,WAVE_REWARD) else 0
 		_record_report(earned)
+		if earned>0:
+			checkpoint_wanted.emit()
 		feedback.emit("Wave cleared  +%d credits" % earned)
 	elif after == Run.Phase.DEFEAT:
 		_record_report(0)
