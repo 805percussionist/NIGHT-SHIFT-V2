@@ -6,6 +6,7 @@ const Roles := preload("res://scripts/world/tower_roles.gd")
 var _game: Defense
 var _stats: Label
 var _message: Label
+var _forecast: Label
 var _build: Button
 var _role: OptionButton
 var _buy: Button
@@ -37,6 +38,10 @@ func install(game: Defense) -> void:
 	_stats = Label.new()
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_stats)
+	_forecast = Label.new()
+	_forecast.name = "Forecast"
+	_forecast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_forecast)
 	_message = Label.new()
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_message)
@@ -82,6 +87,9 @@ func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -
 func _refresh() -> void:
 	var phase := _game.run.phase
 	var quote := _game.quote()
+	_forecast.visible = phase == Run.Phase.PREP
+	if _forecast.visible:
+		_forecast.text = _forecast_line(_game.wave_forecast())
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
 	_build.visible = phase == Run.Phase.PREP and quote == null
 	_deploy.visible = _build.visible
@@ -112,3 +120,15 @@ func _refresh() -> void:
 		_message.text = "Gate lost. No clear reward. · %d spent" % _game.last_report().spent
 	else:
 		_message.text = "Tap a pad, choose a tower, then preview." if _game.selected_pad().is_empty() else _latest
+
+
+func _forecast_line(plan: Dictionary) -> String:
+	var groups := PackedStringArray()
+	for kind: StringName in [&"walker",&"runner",&"brute"]:
+		var number := int(plan.roles.get(kind,0))
+		if number > 0:
+			groups.append("%d %s%s" % [number,String(kind).capitalize(),"s" if number!=1 else ""])
+	var fronts := PackedStringArray()
+	for front in plan.fronts:
+		fronts.append(String(front).capitalize())
+	return ", ".join(groups) + " · " + "/".join(fronts)
