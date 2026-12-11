@@ -2,10 +2,12 @@ extends CanvasLayer
 ## Plain prototype controls. No new UI art, skins, or asset pack.
 const Defense := preload("res://scripts/world/first_defense.gd")
 const Run := preload("res://scripts/run_controller.gd")
+const Roles := preload("res://scripts/world/tower_roles.gd")
 var _game: Defense
 var _stats: Label
 var _message: Label
 var _build: Button
+var _role: OptionButton
 var _buy: Button
 var _cancel: Button
 var _deploy: Button
@@ -41,7 +43,15 @@ func install(game: Defense) -> void:
 	line.name = "Actions"
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_child(line)
-	_build = _action(line,"Build","Preview repeater",game.preview_purchase)
+	_role = OptionButton.new()
+	_role.name = "Role"
+	_role.custom_minimum_size = Vector2(130,44)
+	for role in Roles.ORDER:
+		_role.add_item("%s · %d" % [Roles.label(role),Roles.PRICES[role]])
+	line.add_child(_role)
+	_role.item_selected.connect(func(index: int) -> void:
+		game.select_role(Roles.ORDER[index]))
+	_build = _action(line,"Build","Preview",game.preview_purchase)
 	_buy = _action(line,"Confirm","Confirm",game.confirm_purchase)
 	_cancel = _action(line,"Cancel","Cancel",game.cancel_purchase)
 	_deploy = _action(line,"Deploy","Start wave",game.deploy)
@@ -79,11 +89,13 @@ func _refresh() -> void:
 	_restart.visible = phase == Run.Phase.DEFEAT
 	var current_tier := _game.tower_tier(_game.selected_pad())
 	var upgrade_price := _game.next_upgrade_price()
-	_build.text = "Preview repeater" if current_tier == 0 else ("Preview upgrade" if upgrade_price > 0 else "Maximum tier")
+	_role.visible = _build.visible and current_tier == 0
+	_role.select(Roles.ORDER.find(_game.build_role()))
+	_build.text = "Preview" if current_tier == 0 else ("Preview upgrade" if upgrade_price > 0 else "Maximum tier")
 	_build.disabled = (not _game.pad_can_build()) if current_tier == 0 else (upgrade_price <= 0)
 	_buy.disabled = quote != null and _game.credits() < quote.price
 	if quote != null:
-		_message.text = "Place repeater for %d credits?" % quote.price if quote.target_tier == 1 else "Tier %d · %d credits · more damage, range and speed" % [quote.target_tier,quote.price]
+		_message.text = "Place %s for %d credits? %s." % [Roles.label(quote.role),quote.price,Roles.hint(quote.role)] if quote.target_tier == 1 else "Tier %d · %d credits · more damage, range and speed" % [quote.target_tier,quote.price]
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
 	elif phase == Run.Phase.REPORT:
@@ -91,4 +103,4 @@ func _refresh() -> void:
 	elif phase == Run.Phase.DEFEAT:
 		_message.text = "Gate lost. No clear reward."
 	else:
-		_message.text = "Tap a pad, then preview a repeater." if _game.selected_pad().is_empty() else _latest
+		_message.text = "Tap a pad, choose a tower, then preview." if _game.selected_pad().is_empty() else _latest

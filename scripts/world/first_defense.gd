@@ -8,7 +8,7 @@ const Targeting := preload("res://scripts/world/tower_targeting.gd")
 const TierVisual := preload("res://scripts/tower_tier_visual.gd")
 const Hud := preload("res://scripts/hud_port.gd")
 const Horde := preload("res://scripts/world/horde_rules.gd")
-const TOWER_PRICE := 60
+const Roles := preload("res://scripts/world/tower_roles.gd")
 const TOWER_RANGE := 9.0
 const FIRE_TICKS := 10
 const WAVE_REWARD := 35
@@ -20,6 +20,8 @@ class Enemy:
 	var hp: int
 	var speed: float
 	var breach: int
+	var armor: int
+	var slow_ticks := 0
 	var route_length: float
 	var wave: int
 	var id: int
@@ -29,6 +31,8 @@ class Tower:
 	var cooldown := 0
 	var flash: MeshInstance3D
 	var appearance: Node3D
+	var role: StringName = &"ballistic"
+	var chill_ticks := 0
 	var radius := TOWER_RANGE
 	var damage := 20
 	var fire_ticks := FIRE_TICKS
@@ -43,6 +47,7 @@ var _enemies: Dictionary[int, Enemy] = {}
 var _towers: Dictionary[StringName, Tower] = {}
 var _killed := 0
 var _breached := 0
+var _build_role: StringName = &"ballistic"
 
 func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D], pad_roots: Array[Node3D], camera: Camera3D) -> bool:
 	run = phase
@@ -56,7 +61,8 @@ func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D],
 			names.append(pad.name)
 	_placement = Placement.new()
 	add_child(_placement)
-	var prices: Dictionary[StringName, int] = {&"ballistic": TOWER_PRICE}
+	var prices: Dictionary[StringName, int] = {}
+	prices.assign(Roles.PRICES)
 	if not _placement.configure(run,names,prices,150):
 		return false
 	_placement.purchase_committed.connect(_mount_tower)
@@ -85,7 +91,7 @@ func pick_pad(pixel: Vector2) -> bool:
 		var bb := pad.get_aabb().grow(0.22)
 		if local.x >= bb.position.x and local.x <= bb.end.x and local.z >= bb.position.z and local.z <= bb.end.z:
 			if _placement.select_pad(key):
-				feedback.emit("Pad selected" if not _towers.has(key) else ("Repeater · Tier %d" % tower_tier(key)))
+				feedback.emit("Pad selected" if not _towers.has(key) else ("%s · Tier %d" % [Roles.label(_towers[key].role),tower_tier(key)]))
 				changed.emit()
 				return true
 	return false
@@ -102,17 +108,29 @@ func inbound_count() -> int: return _director.pending_count()
 func active_count() -> int: return _director.active_count()
 func quote() -> Hud.Quote: return _placement.read_quote()
 func pad_can_build() -> bool:
-	return run.phase == Run.Phase.PREP and _pads.has(selected_pad()) and _pads[selected_pad()].is_visible_in_tree() and not _towers.has(selected_pad()) and credits() >= TOWER_PRICE
+	return run.phase == Run.Phase.PREP and _pads.has(selected_pad()) and _pads[selected_pad()].is_visible_in_tree() and not _towers.has(selected_pad()) and credits() >= int(Roles.PRICES[_build_role])
 func maximum_progress() -> float:
 	var greatest := 0.0
 	for enemy in _enemies.values():
 		greatest = maxf(greatest,enemy.follower.progress)
 	return greatest
 
+func build_role() -> StringName:
+	return _build_role
+
+func select_role(role: StringName) -> bool:
+	if run.phase != Run.Phase.PREP or not Roles.PRICES.has(role):
+		return false
+	if _build_role != role:
+		_build_role = role
+		_placement.cancel_quote()
+		changed.emit()
+	return true
+
 func preview_purchase() -> bool:
 	if tower_tier(selected_pad()) > 0:
 		return _placement.preview_upgrade() != null
-	return _placement.preview(&"ballistic") != null
+	return _placement.preview(_build_role) != null
 func confirm_purchase() -> bool:
 	var q := _placement.read_quote()
 	return q != null and _placement.confirm(q.pad,q.revision)
@@ -136,12 +154,20 @@ func deploy() -> bool:
 	changed.emit()
 	return true
 
-func _mount_tower(pad: StringName, _role: StringName, _price: int) -> void:
+func _mount_tower(pad: StringName, role: StringName, _price: int) -> void:
 	var tower := Tower.new()
 	var visual := Slot.new()
 	add_child(visual)
 	visual.global_position = _pads[pad].global_position + Vector3.UP * 0.14
-	tower.appearance = visual.update_mesh(&"opening_tower",Slot.Kind.TOWER,null,false)
+	tower.role = role
+	var skin := visual.update_mesh(role,Slot.Kind.TOWER,null,false)
+	if role != &"ballistic":
+		var per_role := skin.material_override.duplicate() as StandardMaterial3D
+		per_role.albedo_color = Roles.tint(role)
+		skin.material_override = per_role
+		skin.scale = Vector3(0.68,1.42,0.68) if role==&"precision" else Vector3(1.25,0.76,1.25)
+	tower.appearance = skin
+	_set_tower_stats(tower,1)
 	tower.mesh = visual
 	var flash := MeshInstance3D.new()
 	var ring := CylinderMesh.new()
@@ -158,7 +184,7 @@ func _mount_tower(pad: StringName, _role: StringName, _price: int) -> void:
 	visual.add_child(flash)
 	tower.flash = flash
 	_towers[pad] = tower
-	feedback.emit("Repeater built")
+	feedback.emit("%s built" % Roles.label(role))
 	changed.emit()
 
 
@@ -169,12 +195,23 @@ func _upgrade_tower(pad: StringName, tier: int, _price: int) -> void:
 	tower.appearance.queue_free()
 	tower.mesh.add_child(replacement)
 	tower.appearance = replacement
-	tower.damage = 31 if tier == 2 else 44
-	tower.radius = 10.0 if tier == 2 else 11.0
-	tower.fire_ticks = 9 if tier == 2 else 8
+	if tower.role != &"ballistic":
+		var toned := StandardMaterial3D.new()
+		toned.albedo_color = Roles.tint(tower.role)
+		for part in replacement.get_children():
+			if part is MeshInstance3D:
+				part.material_override = toned
+	_set_tower_stats(tower,tier)
 	tower.flash.position.y = 1.53 if tier == 2 else 1.89
-	feedback.emit("Repeater upgraded to tier %d" % tier)
+	feedback.emit("%s upgraded to tier %d" % [Roles.label(tower.role),tier])
 	changed.emit()
+
+func _set_tower_stats(tower: Tower, tier: int) -> void:
+	var stats := Roles.stats(tower.role,tier)
+	tower.damage = stats.damage
+	tower.radius = stats.radius
+	tower.fire_ticks = stats.cooldown
+	tower.chill_ticks = stats.chill
 
 func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vector3) -> void:
 	var enemy := Enemy.new()
@@ -184,6 +221,7 @@ func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vect
 	enemy.speed = profile.speed
 	enemy.hp = profile.hp
 	enemy.breach = profile.breach
+	enemy.armor = 12 if role == &"brute" else 0
 	enemy.route_length = _routes[lane].curve.get_baked_length()
 	var follower := PathFollow3D.new()
 	follower.rotation_mode = PathFollow3D.ROTATION_NONE
@@ -210,12 +248,15 @@ func _tick(_seed: int, tick: int) -> void:
 			continue
 		tower.cooldown = tower.fire_ticks
 		tower.flash.show()
-		target.hp -= tower.damage
+		target.hp -= Roles.damage_against(tower.role,tower.damage,target.armor)
+		target.slow_ticks = maxi(target.slow_ticks,tower.chill_ticks)
 		if target.hp <= 0 and _director.resolve(target.wave,target.id):
 			_killed += 1
 			_remove(target)
 	for enemy in _enemies.values():
-		enemy.follower.progress += enemy.speed * Run.STEP_SECONDS
+		var pace: float = 0.62 if enemy.slow_ticks > 0 else 1.0
+		enemy.follower.progress += enemy.speed * pace * Run.STEP_SECONDS
+		enemy.slow_ticks = maxi(0,enemy.slow_ticks-1)
 		if enemy.follower.progress_ratio >= 0.99999 and _director.resolve(enemy.wave,enemy.id,enemy.breach):
 			_breached += 1
 			_remove(enemy)
