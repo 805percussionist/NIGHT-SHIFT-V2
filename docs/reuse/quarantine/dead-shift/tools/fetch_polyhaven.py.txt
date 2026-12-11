@@ -1,0 +1,65 @@
+import urllib.request, json, pathlib, hashlib, time
+root = pathlib.Path('godot/assets/polyhaven')
+root.mkdir(exist_ok=True)
+def get(url):
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent':'DeadShiftAssetImporter/1.0'}), timeout=90) as r:
+                return r.read()
+        except Exception:
+            if attempt == 3: raise
+            time.sleep(2**attempt)
+api = 'https://api.polyhaven.com'
+catalog = json.loads(get(api+'/assets?type=models&category=containers-storage'))
+assert catalog, 'Empty catalog'
+all_models = json.loads(get(api+'/assets?type=models'))
+groups = {
+    'nature': ['rock','boulder','tree stump','fallen branch','log','fern','bamboo'],
+    'workshop': ['toolbox','hammer','shovel','workbench','ladder','wheelbarrow'],
+    'residential': ['basket','ceramic pot','wooden chair','wooden table','lantern','shelf'],
+    'infrastructure': ['fence','traffic cone','generator','hose','pipe','pallet']
+}
+for group, terms in groups.items():
+    ranked=[]
+    for slug, meta in all_models.items():
+        if slug in catalog: continue
+        hay=(slug.replace('_',' ')+' '+meta.get('name','')+' '+str(meta.get('tags',[]))).lower()
+        score=sum(term in hay for term in terms)
+        if score and 0 < meta.get('polycount', 0) <= 25000:
+            ranked.append((-score,meta['polycount'],slug))
+    for _,_,slug in sorted(ranked)[:6]:
+        catalog[slug]=all_models[slug]
+print('Selected',len(catalog),'models from',len(all_models),'catalog entries')
+manifest = {}
+failures = {}
+for slug, meta in catalog.items():
+    try:
+        files = json.loads(get(api+'/files/'+slug))
+        entry = files['gltf']['1k']['gltf']
+        folder = root / slug
+        folder.mkdir(exist_ok=True)
+        def save(name, info):
+            path = folder / name
+            assert path.resolve().is_relative_to(folder.resolve())
+            data = get(info['url'])
+            if info.get('md5'): assert hashlib.md5(data).hexdigest() == info['md5']
+            if info.get('size'): assert len(data) == info['size']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        from urllib.parse import urlsplit, unquote
+        save(unquote(urlsplit(entry['url']).path.rsplit('/',1)[-1]), entry)
+        for name, info in entry.get('include',{}).items():
+            save(name, info)
+        manifest[slug] = {'name':meta['name'],'license':'CC0','source':'https://polyhaven.com/a/'+slug}
+    except Exception as e:
+        failures[slug] = str(e)
+(root/'manifest.json').write_text(json.dumps({'assets':manifest,'failures':failures},indent=2))
+print('Downloaded',len(manifest),'of',len(catalog))
+if failures: raise SystemExit(1)
+models = sorted(root.rglob('*.gltf'))
+assert len(models) == len(catalog), (len(models),len(catalog))
+lines = ['[gd_resource type="Resource" load_steps=%d format=3]' % (len(models)+2), '[ext_resource type="Script" path="res://modules/visuals/container_catalog.gd" id="script"]']
+for i,p in enumerate(models):
+    lines.append('[ext_resource type="PackedScene" path="res://%s" id="m%d"]' % (p.relative_to('godot').as_posix(),i))
+lines += ['[resource]', 'script = ExtResource("script")', 'models = Array[PackedScene]([' + ', '.join('ExtResource("m%d")'%i for i in range(len(models))) + '])']
+(root/'container_catalog.tres').write_text('\n'.join(lines)+'\n')
