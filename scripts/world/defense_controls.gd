@@ -24,9 +24,16 @@ var _latest := ""
 
 var _bar: PanelContainer
 var _active_layout := false
+var guide_path: String = "user://first_play_guide.cfg"
+var _guide_seen := false
+var _skip_guide: Button
+var _guide_row: HBoxContainer
 
 func install(game: Defense) -> void:
 	_game = game
+	var guide := ConfigFile.new()
+	if guide.load(guide_path) == OK:
+		_guide_seen = bool(guide.get_value("first_play","dismissed",false))
 	_bar = PanelContainer.new()
 	_bar.name = "Bar"
 	_bar.anchor_left = 0.62
@@ -78,6 +85,11 @@ func install(game: Defense) -> void:
 	_next = _action(line,"Next","Next preparation",game.next_wave)
 	_restart = _action(line,"Restart","Restart run",func() -> void:
 		get_tree().reload_current_scene())
+	_guide_row = HBoxContainer.new()
+	_guide_row.name = "FirstPlayHelp"
+	_guide_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_child(_guide_row)
+	_skip_guide = _action(_guide_row,"Skip","Hide tips",_dismiss_guide)
 	var recap_line := HBoxContainer.new()
 	recap_line.name = "RecapActions"
 	recap_line.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -108,7 +120,19 @@ func _request_deploy() -> void:
 		_refresh()
 		return
 	_empty_warning = false
-	_game.deploy()
+	if _game.deploy():
+		_dismiss_guide()
+	else:
+		_refresh()
+
+func _dismiss_guide() -> void:
+	if not _guide_seen:
+		_guide_seen = true
+		var guide := ConfigFile.new()
+		guide.set_value("first_play","dismissed",true)
+		var result := guide.save(guide_path)
+		if result != OK:
+			push_warning("First-play tips preference could not be saved.")
 	_refresh()
 
 func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -> Button:
@@ -126,6 +150,8 @@ func _refresh() -> void:
 	var quote := _game.quote()
 	if phase != Run.Phase.PREP or quote != null or _empty_warning:
 		_recap_open = false
+	var guide_active := not _guide_seen and phase == Run.Phase.PREP and _game.run.wave == 1 and not _empty_warning and not _recap_open
+	_guide_row.visible = guide_active and quote == null
 	_last_recap.visible = phase == Run.Phase.PREP and quote == null and not _empty_warning and not _game.last_report().is_empty()
 	_last_recap.get_parent().visible = _last_recap.visible
 	_last_recap.text = "Back to prep" if _recap_open else "Last wave report"
@@ -176,6 +202,14 @@ func _refresh() -> void:
 		if _latest.begins_with("Gate repaired"):
 			detail = _latest
 		_message.text = "Tap a blue pad beside the road to build." if selected.is_empty() else "%s selected · %s" % [_pad_label(selected),detail]
+		if guide_active:
+			if _game.tower_count() > 0:
+				_message.text = "Tower ready. Tap Start wave when you're ready."
+			elif selected.is_empty():
+				_message.text = "Tap a blue pad beside the road. Start with a Repeater."
+			elif _game.pad_can_build():
+				_message.text = "%s selected. Tap Preview to see the price." % _pad_label(selected)
+
 
 
 func _report_text(report: Dictionary) -> String:
