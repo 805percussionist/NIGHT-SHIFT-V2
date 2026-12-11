@@ -17,6 +17,7 @@ func _ready() -> void:
 	roof.roughness = 0.62
 	_mount_roof(roof)
 	_mount_veranda(dark,roof,paper)
+	_mount_gate(roof)
 	for side: float in [-1.0,1.0]:
 		var x := side*2.57
 		_box(Vector3(x,1.60,-0.46),Vector3(1.43,0.88,0.06),paper)
@@ -119,3 +120,39 @@ func _batch(label: String, parts: Array[Transform3D], surface: Material, mesh: M
 	node.multimesh = instances
 	node.material_override = surface
 	add_child(node)
+
+func _mount_gate(clay: StandardMaterial3D) -> void:
+	var objective := get_node("../RyokanObjective")
+	var stone := Stone.duplicate() as StandardMaterial3D
+	stone.albedo_color = Color("#8b8274")
+	stone.roughness = 0.91
+	stone.uv1_scale = Vector3(0.64,0.64,0.64)
+	var red := Timber.duplicate() as StandardMaterial3D
+	red.albedo_color = Color("#964739")
+	red.roughness = 0.77
+	red.uv1_triplanar = true
+	red.uv1_world_triplanar = true
+	red.uv1_scale = Vector3(0.69,0.69,0.69)
+	var trim: Array[Transform3D] = []
+	var footings: Array[Transform3D] = []
+	var screens: Array[Transform3D] = []
+	for id in ["WestScreen","EastScreen"]:
+		var panel := objective.get_node(id) as MeshInstance3D
+		panel.material_override = stone
+		var at := panel.position
+		for i in range(9):
+			trim.append(_shape(Vector3(at.x-1.13+0.282*i,1.139,at.z),Vector3(0.263,0.128,0.68)))
+		screens.append(_shape(Vector3(at.x,0.17,at.z),Vector3(2.45,0.32,0.55)))
+	for id in ["GateLeft","GateRight","GateHeader"]:
+		var beam := objective.get_node(id) as MeshInstance3D
+		beam.material_override = red
+		if id != "GateHeader":
+			footings.append(_shape(Vector3(beam.position.x,0.18,beam.position.z),Vector3(0.59,0.34,0.58)))
+			trim.append(_shape(Vector3(beam.position.x,0.41,beam.position.z),Vector3(0.51,0.11,0.55)))
+	var roof := objective.get_node("GateRoof") as MeshInstance3D
+	for i in range(25):
+		var x := -2.86+0.24*i
+		trim.append(_shape(Vector3(x,roof.position.y+0.147,roof.position.z),Vector3(0.12,0.10,1.24)))
+	_batch("GateCeramicTrim",trim,clay,_beam_mesh)
+	footings.append_array(screens)
+	_batch("GateStoneFootings",footings,stone,_beam_mesh)
