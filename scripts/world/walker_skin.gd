@@ -4,14 +4,21 @@ const SKIN := preload("res://assets/characters/infected/zombie-woman.glb")
 const HOLLOW := preload("res://assets/characters/infected/hollow-walker.glb")
 const MAX_ACTIVE := 8
 const CONTACT := preload("res://scripts/world/walker_contact.gdshader")
+const MOON_RIM := preload("res://scripts/world/walker_moon_rim.gdshader")
+
+static func readability_material() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = MOON_RIM
+	return material
+
 static var _contact_mesh: PlaneMesh
 static var _contact_material: ShaderMaterial
 
-static func mount(follower: PathFollow3D, visual_id: int, try_hollow: bool = false) -> Node3D:
-	var rig := _mount_skin(follower, visual_id, HOLLOW, true) if try_hollow else null
-	return rig if rig != null else _mount_skin(follower, visual_id, SKIN, false)
+static func mount(follower: PathFollow3D, visual_id: int, try_hollow: bool = false, readability: ShaderMaterial = null) -> Node3D:
+	var rig := _mount_skin(follower, visual_id, HOLLOW, true, readability) if try_hollow else null
+	return rig if rig != null else _mount_skin(follower, visual_id, SKIN, false, readability)
 
-static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScene, hollow: bool) -> Node3D:
+static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScene, hollow: bool, readability: ShaderMaterial) -> Node3D:
 	var rig := skin.instantiate() as Node3D
 	if rig == null:
 		return null
@@ -30,6 +37,7 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 		bounds = bounds.merge(box) if bounds.has_volume() else box
 		skinned.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skinned.lod_bias = 0.75
+		skinned.material_overlay = readability
 	if bounds.size.y < 0.01:
 		rig.free()
 		return null

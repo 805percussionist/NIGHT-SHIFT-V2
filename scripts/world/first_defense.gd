@@ -53,6 +53,8 @@ var _pads: Dictionary[StringName, MeshInstance3D] = {}
 var _enemies: Dictionary[int, Enemy] = {}
 var _towers: Dictionary[StringName, Tower] = {}
 var _detailed_walkers := 0
+var _walker_readability: ShaderMaterial
+var _walker_night_mix := 0.0
 var _killed := 0
 var _breached := 0
 var _wave_spent := 0
@@ -88,6 +90,17 @@ func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D],
 	run.fixed_tick.connect(_tick)
 	run.phase_changed.connect(_phase_changed)
 	return true
+
+func bind_walker_readability(sky: Node) -> void:
+	_walker_readability = WalkerSkin.readability_material()
+	_walker_night_mix = sky.night_feature_weight
+	_walker_readability.set_shader_parameter("night_mix",_walker_night_mix)
+	sky.hour_changed.connect(func(_hour: float) -> void:
+		var weight: float = sky.night_feature_weight
+		if not is_equal_approx(_walker_night_mix,weight):
+			_walker_night_mix = weight
+			_walker_readability.set_shader_parameter("night_mix",weight)
+	)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION and pick_pad(event.position):
@@ -303,7 +316,7 @@ func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vect
 	follower.h_offset = Horde.lateral_offset(wave,id)
 	enemy.follower = follower
 	if role == &"walker" and _detailed_walkers < WalkerSkin.MAX_ACTIVE:
-		enemy.skin = WalkerSkin.mount(follower,id,wave == 1 and id == 1)
+		enemy.skin = WalkerSkin.mount(follower,id,wave == 1 and id == 1,_walker_readability)
 	if enemy.skin != null:
 		_detailed_walkers += 1
 	else:

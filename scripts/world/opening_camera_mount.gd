@@ -42,6 +42,7 @@ func _ready() -> void:
 		$BattlefieldTouch.field_tapped.connect($FirstDefense.pick_pad)
 		_mount_selection_halo()
 		$DefenseControls.install($FirstDefense)
+		$FirstDefense.bind_walker_readability($SolarSky)
 		$BattlefieldCinema.bind_tower_views($FirstDefense)
 		$RunCheckpoint.bind($FirstDefense)
 		$CheckpointChoice.bind($RunCheckpoint)

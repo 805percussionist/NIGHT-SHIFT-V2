@@ -1,6 +1,6 @@
 # NIGHT SHIFT V2 | Blueprint reconciliation
 
-Status: preproduction, no playability claimed. Applies only to this independent repository.
+Status: blueprint decisions with a native vertical-slice candidate in development. Launch is not claimed. For the current distinction between design, playable Godot source, and packaged/device evidence, see the [playable implementation audit](../production/PLAYABLE_IMPLEMENTATION_AUDIT.md). Applies only to this independent repository.
 
 ## Authority and conflicts
 

@@ -2,7 +2,7 @@
 
 **Phase:** Vertical slice development. **Active next packet:** W10, Lock the art-proof scene.
 
-**Playtest focus:** Polish and verify existing gameplay and visuals. Hold new features and progression.
+**Playtest focus:** Finish the current slice before adding scope. Use the [playable implementation audit](../production/PLAYABLE_IMPLEMENTATION_AUDIT.md) to reconcile main, Playtest 005, and concept-only work. Next evidence: world and night readability, then one exact Android candidate after owner approval, then a phone pass.
 
 - F01: Independent V2 repository baseline verified at `d5539e9`.
 - F02: [Approved requirements reconciled](../preproduction/BLUEPRINT_RECONCILIATION.md).
