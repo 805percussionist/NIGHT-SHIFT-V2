@@ -1,0 +1,58 @@
+extends RefCounted
+# Independent clock: combat does not determine sunlight.
+signal phase_changed(phase: String)
+signal cue_requested(cue: String)
+const SUN_APPEARS := 14.0
+const BIRDS_ENTER := 27.0
+const FULL_DAY := 52.0
+var day_seconds := 180.0
+var sunset_seconds := 24.0
+var night_seconds := 180.0
+var phase := "dawn"
+var elapsed := 0.0
+func begin() -> void:
+	phase = "dawn"
+	elapsed = 0.0
+	phase_changed.emit(phase)
+	cue_requested.emit("dawn_music")
+func duration() -> float:
+	match phase:
+		"dawn": return FULL_DAY
+		"day": return maxf(1.0,day_seconds)
+		"sunset": return maxf(1.0,sunset_seconds)
+		_: return maxf(1.0,night_seconds)
+func tick(delta: float) -> void:
+	var remaining := maxf(0.0,delta)
+	while remaining > 0.0:
+		var step := minf(remaining,duration()-elapsed)
+		var previous := elapsed
+		elapsed += step
+		remaining -= step
+		if phase == "dawn" and previous < BIRDS_ENTER and elapsed >= BIRDS_ENTER:
+			cue_requested.emit("birds")
+		if elapsed >= duration():
+			match phase:
+				"dawn": phase = "day"
+				"day": phase = "sunset"
+				"sunset": phase = "night"
+				_: phase = "dawn"
+			elapsed = 0.0
+			phase_changed.emit(phase)
+			match phase:
+				"sunset": cue_requested.emit("sunset_mix")
+				"night": cue_requested.emit("alarm_and_night_mix")
+				"dawn": cue_requested.emit("dawn_music")
+func daylight() -> float:
+	match phase:
+		"dawn": return smoothstep(0.0,FULL_DAY,elapsed)
+		"day": return 1.0
+		"sunset": return 1.0-smoothstep(0.0,duration(),elapsed)
+		_: return 0.0
+func sun_visible() -> bool:
+	return (phase == "dawn" and elapsed >= SUN_APPEARS) or phase == "day" or phase == "sunset"
+func sun_progress() -> float:
+	match phase:
+		"dawn": return 0.2*smoothstep(SUN_APPEARS,FULL_DAY,elapsed)
+		"day": return lerpf(0.2,0.8,elapsed/duration())
+		"sunset": return lerpf(0.8,1.0,elapsed/duration())
+		_: return 0.0
