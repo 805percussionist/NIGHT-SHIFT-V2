@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 [ext_resource type="Script" path="res://scripts/world/valley_terrain.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/defense_zone.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/world/mountain_horizon.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/world/solar_sky.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/world/siege_transition.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/world/playtest_director.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/world/forest_cover.gd" id="forest"]
 [node name="Bootstrap" type="Node3D"]
 script = ExtResource("6")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -31,3 +32,7 @@ projection = 1
 size = 240.0
 far = 1600.0
 current = true
+
+[node name="ForestCover" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
+script = ExtResource("forest")
+terrain = NodePath("../Terrain")
