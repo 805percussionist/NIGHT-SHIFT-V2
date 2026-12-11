@@ -47,6 +47,8 @@ func _ready() -> void:
 	else:
 		push_error("First defense loop could not bind.")
 	$SettlementGrowth.bind($RunController,$CampDressing)
+	$SettlementGrowth.changed.connect(_sync_neighborhood)
+	_sync_neighborhood()
 	$VillagePanel.bind($SettlementGrowth,$RunController)
 	$BattlefieldCinema.preview_changed.connect($VillagePanel.set_cinematic)
 	$RunController.phase_changed.connect(_refresh_front_signs)
@@ -102,3 +104,9 @@ func _mount_pad_inlays(roots: Array[Node3D]) -> void:
 			inlay.position.y = pad.get_aabb().end.y + 0.02
 			inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			pad.add_child(inlay)
+
+
+
+func _sync_neighborhood() -> void:
+	$VillageLandmarks.show_progress($SettlementGrowth.state.owns("shack"))
+	$VillageOutskirts.visible = $VillageLandmarks.previews_all()

@@ -14,3 +14,10 @@ The source upload names are retained. The GLBs here cap embedded texture dimensi
 | Japanese Onsen Hot Spring | West outskirts |
 | Japanese School Building | East outskirts |
 | Japanese Maple Tree | West edge of the camp |
+| Ramen Shop Interior | Open dining vignette behind the east frontage |
+| Pink Cherry Blossom Tree | West courtyard |
+| Bonsai Tree in Pot | East camp entrance |
+| Cherry Blossom Bonsai | East front garden |
+| Bonsai Tree | East garden approach |
+
+The same [CC0 terms also cover the Mint Asian and Japanese props collection](https://mint.gg/free-3d-models/collection/asian-and-japanese).

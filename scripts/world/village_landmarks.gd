@@ -10,11 +10,31 @@ const PLAN := [
 	["Onsen","japanese-onsen-hot-spring",Vector3(-32.0,0,-22.4),Vector3(7.3,4.7,6.9)],
 	["School","japanese-school-building",Vector3(32.0,0,-23.8),Vector3(7.5,5.2,6.7)],
 	["JapaneseMaple","japanese-maple-tree",Vector3(-11.2,0,-0.2),Vector3(3.8,5.1,3.8)],
+	["RamenDining","ramen-shop-interior",Vector3(21.0,0,3.8),Vector3(5.0,3.6,3.8)],
+	["Sakura","pink-cherry-blossom-tree",Vector3(-10.8,0,5.0),Vector3(4.4,5.4,4.3)],
+	["PottedBonsai","bonsai-tree-in-pot",Vector3(11.8,0,-1.4),Vector3(1.15,1.9,1.16)],
+	["FloweringBonsai","cherry-blossom-bonsai",Vector3(13.0,0,6.1),Vector3(1.45,1.65,1.46)],
+	["GardenBonsai","bonsai-tree",Vector3(10.1,0,4.8),Vector3(1.7,2.2,1.7)],
 ]
 const Paving := preload("res://assets/materials/road_paving.tres")
 var footprints: Array[Rect2] = []
+var _preview_all := false
+
+func show_progress(shack_owned: bool) -> void:
+	for model: Node3D in get_children():
+		match model.name:
+			&"JapaneseMaple", &"Sakura":
+				model.show()
+			&"Residence":
+				model.visible = _preview_all or shack_owned
+			_:
+				model.visible = _preview_all
+
+func previews_all() -> bool:
+	return _preview_all
 
 func _ready() -> void:
+	_preview_all = OS.is_debug_build() and "--preview-village" in OS.get_cmdline_user_args()
 	for layout: Array in PLAN:
 		var name_hint: String = layout[0]
 		var path := "res://assets/environment/mint/%s.glb" % layout[1]
@@ -39,6 +59,7 @@ func _ready() -> void:
 		var span := Vector2(bounds.size.x,bounds.size.z)*fit
 		footprints.append(Rect2(Vector2(origin.x,origin.z)-span*0.5,span))
 	_mount_streets()
+	show_progress(false)
 
 
 func _mount_streets() -> void:

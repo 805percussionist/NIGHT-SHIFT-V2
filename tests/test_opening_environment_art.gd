@@ -34,8 +34,19 @@ func _check() -> void:
 		quit(1)
 		return
 	var imported := scene.get_node("VillageLandmarks")
-	if imported.footprints.size() != 8 or imported.get_child_count() != 9 or imported.get_node("VillageFootpaths").get_child_count() != 6:
-		printerr("The scene did not load all eight approved GLB landmarks.")
+	if imported.footprints.size() != 13 or imported.get_child_count() != 14 or imported.get_node("VillageFootpaths").get_child_count() != 6:
+		printerr("The scene did not load all thirteen approved GLB landmarks.")
+		quit(1)
+		return
+	var built := scene.get_node("SettlementGrowth")
+	if imported.get_node("Residence").visible or imported.get_node("Machiya").visible or village.visible:
+		printerr("New campaign showed the later neighborhoods before earning them.")
+		quit(1)
+		return
+	for wave in range(1,6):
+		built.state.record_clear(wave)
+	if not built.build("shack") or not imported.get_node("Residence").visible or imported.get_node("School").visible:
+		printerr("Housing milestone did not reveal only its matching home.")
 		quit(1)
 		return
 	var occupied: Array[Rect2] = []
