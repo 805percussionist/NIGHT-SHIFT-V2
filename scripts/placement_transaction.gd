@@ -175,3 +175,36 @@ func debit_preparation_service(cost: int) -> bool:
 		return false
 	_credits -= cost
 	return true
+
+
+func checkpoint_layout() -> Array[Dictionary]:
+	var layout: Array[Dictionary] = []
+	var pads := _roles.keys()
+	pads.sort()
+	for pad in pads:
+		if _roles[pad] != &"":
+			layout.append({"pad":String(pad),"role":String(_roles[pad]),"tier":tier_at(pad)})
+	return layout
+
+
+func restore_preparation(entries: Array, credits_after: int) -> bool:
+	if not _may_build() or not _tiers.is_empty() or credits_after < 0:
+		return false
+	var next: Dictionary[StringName,StringName] = {}
+	var tiers: Dictionary[StringName,int] = {}
+	for item in entries:
+		var pad := StringName(item.pad)
+		var role := StringName(item.role)
+		var tier := int(item.tier)
+		if not _roles.has(pad) or next.has(pad) or not _prices.has(role) or tier<1 or tier>3:
+			return false
+		next[pad] = role
+		tiers[pad] = tier
+	for pad in next:
+		_roles[pad] = next[pad]
+	_tiers.assign(tiers)
+	_credits = credits_after
+	_selected = &""
+	_quote = null
+	_last_clear_reward = _run.wave-1
+	return true

@@ -4,6 +4,7 @@ const Run := preload("res://scripts/run_controller.gd")
 const Placement := preload("res://scripts/placement_transaction.gd")
 const Director := preload("res://scripts/world/encounter_director.gd")
 const Queue := preload("res://scripts/wave_queue.gd")
+const Checkpoint := preload("res://scripts/world/prep_checkpoint_store.gd")
 const Slot := preload("res://scripts/visual_slot.gd")
 const Targeting := preload("res://scripts/world/tower_targeting.gd")
 const TierVisual := preload("res://scripts/tower_tier_visual.gd")
@@ -14,6 +15,7 @@ const TOWER_RANGE := 9.0
 const FIRE_TICKS := 10
 const WAVE_REWARD := 35
 signal changed
+signal preparation_restored
 signal feedback(text: String)
 
 class Enemy:
@@ -51,6 +53,7 @@ var _breached := 0
 var _wave_spent := 0
 var _wave_repaired := 0
 var _last_report: Dictionary = {}
+var _restored := false
 var _build_role: StringName = &"ballistic"
 
 func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D], pad_roots: Array[Node3D], camera: Camera3D) -> bool:
@@ -349,3 +352,38 @@ func _phase_changed(_before: int, after: int) -> void:
 func _record_report(earned: int) -> void:
 	_last_report = {"wave":run.wave, "earned":earned, "spent":_wave_spent,
 		"repaired":_wave_repaired, "stopped":_killed, "breached":_breached, "gate":home_health()}
+
+
+func checkpoint_snapshot() -> Dictionary:
+	if not is_instance_valid(run) or not run.phase in [Run.Phase.PREP,Run.Phase.REPORT] or home_health() <= 0:
+		return {}
+	var cleared := run.phase == Run.Phase.REPORT
+	return Checkpoint.validate({"version":1,"wave":run.wave+(1 if cleared else 0),
+		"credits":credits(),"gate":home_health(),"spent":0 if cleared else _wave_spent,
+		"repaired":0 if cleared else _wave_repaired,"towers":_placement.checkpoint_layout()})
+
+func can_restore_preparation() -> bool:
+	return not _restored and run.phase == Run.Phase.PREP and run.wave == 1 and run.encounter_tick == 0 and _towers.is_empty() and credits() == 150 and not run.simulation_paused
+
+func restore_preparation(raw: Dictionary) -> bool:
+	if not can_restore_preparation():
+		return false
+	var clean := Checkpoint.validate(raw)
+	if clean.is_empty():
+		return false
+	for item in clean.towers:
+		if not _pads.has(StringName(item.pad)):
+			return false
+	# Up-front validation uses the same pad and role registry as the stores.
+	if not run.restore_preparation_wave(clean.wave) or not _placement.restore_preparation(clean.towers,clean.credits) or not _director.restore_preparation_gate(clean.gate):
+		return false
+	_restored = true
+	for item in clean.towers:
+		_mount_tower(StringName(item.pad),StringName(item.role),0)
+		if item.tier > 1:
+			_upgrade_tower(StringName(item.pad),item.tier,0)
+	_wave_spent = clean.spent
+	_wave_repaired = clean.repaired
+	preparation_restored.emit()
+	changed.emit()
+	return true

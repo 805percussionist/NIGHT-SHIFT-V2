@@ -102,3 +102,10 @@ func _on_phase_changed(_before: int, after: int) -> void:
 	if after == Run.Phase.DEFEAT:
 		_queue.abort()
 		counts_changed.emit(0,0)
+
+
+func restore_preparation_gate(value: int) -> bool:
+	if _run == null or _run.phase != Run.Phase.PREP or value < 1 or value > 100:
+		return false
+	_home_hp = value
+	return true

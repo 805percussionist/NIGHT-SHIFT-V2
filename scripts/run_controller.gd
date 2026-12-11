@@ -101,3 +101,10 @@ func _set_phase(next: Phase) -> void:
 	if next != Phase.DEFENDING:
 		_accumulator = 0.0
 	phase_changed.emit(previous, next)
+
+
+func restore_preparation_wave(target: int) -> bool:
+	if _phase != Phase.PREP or _wave != 1 or _encounter_tick != 0 or target < 1 or _paused:
+		return false
+	_wave = target
+	return true
