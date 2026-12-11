@@ -1,0 +1,29 @@
+extends RefCounted
+# Renderer-independent environmental state. Dawn seconds, dusk normalized.
+const NIGHT := Color("#202b48")
+const AMBER := Color("#e9a56b")
+const DAY := Color("#fff2d6")
+static func dawn(seconds: float) -> Dictionary:
+	var t := clampf(seconds,0.0,52.0)
+	var light := smoothstep(0.0,52.0,t)
+	return {
+		"sky": NIGHT.lerp(AMBER,smoothstep(0.0,20.0,t)).lerp(DAY,smoothstep(20.0,52.0,t)),
+		"daylight": light,
+		"sun_visible": t >= 14.0,
+		"lantern_gain": 1.0-smoothstep(20.0,48.0,t),
+		"civilian_activity": smoothstep(35.0,52.0,t),
+		"mist_gain": lerpf(1.0,0.25,light)
+	}
+static func dusk(progress: float) -> Dictionary:
+	var t := clampf(progress,0.0,1.0)
+	return {
+		"sky": DAY.lerp(AMBER,smoothstep(0.0,0.45,t)).lerp(NIGHT,smoothstep(0.45,1.0,t)),
+		"daylight": 1.0-smoothstep(0.0,1.0,t),
+		"sun_visible": t < 1.0,
+		"lantern_gain": smoothstep(0.25,0.85,t),
+		"civilian_activity": 1.0-smoothstep(0.1,0.8,t),
+		"mist_gain": lerpf(0.25,1.0,smoothstep(0.3,1.0,t))
+	}
+static func threat_gain(active_enemies: int, capacity: int, breach_pressure: float) -> float:
+	var density := clampf(float(maxi(0,active_enemies))/float(maxi(1,capacity)),0.0,1.0)
+	return clampf(0.65*sqrt(density)+0.35*clampf(breach_pressure,0.0,1.0),0.0,1.0)
