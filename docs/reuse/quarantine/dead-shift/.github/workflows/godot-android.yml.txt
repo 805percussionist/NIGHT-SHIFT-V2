@@ -1,0 +1,145 @@
+name: Godot Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['godot/**', 'tools/fix_android_manifest.py', 'tools/check_apk.py', '.github/workflows/godot-android.yml']
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore persistent alpha signing key
+        id: signing-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.deadshift-signing
+          key: deadshift-alpha-signing-v1
+      - name: Configure export templates and Android SDK
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config/godot" build
+          if [ -d /root/.local/share/godot/export_templates ] && [ "$HOME" != /root ]; then
+            cp -as /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
+          fi
+          test -s "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+          sdkmanager --sdk_root="$ANDROID_HOME" --install "platforms;android-35" "build-tools;35.0.0"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          ls -la "$ANDROID_HOME/build-tools"
+          mkdir -p "$HOME/.deadshift-signing"
+          if [ ! -s "$HOME/.deadshift-signing/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$HOME/.deadshift-signing/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cp "$HOME/.deadshift-signing/debug.keystore" "$HOME/debug.keystore"
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}" "$HOME" > "$HOME/.config/godot/editor_settings-4.5.tres"
+      - name: Persist signing key before export
+        if: steps.signing-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.deadshift-signing
+          key: deadshift-alpha-signing-v1
+      - name: Retrieve generated GLB assets
+        shell: bash
+        run: |
+          if ! command -v curl >/dev/null; then apt-get update && apt-get install -y curl ca-certificates; fi
+          mkdir -p godot/assets/generated
+          fetch_model() {
+            local target="godot/assets/generated/$1.glb"
+            curl --fail --location --retry 3 "$2" -o "$target"
+            test "$(head -c 4 "$target")" = glTF
+          }
+          fetch_model turret 'https://v3b.fal.media/files/b/0ab5ce8f/W0ZbED_zr_jM7VCEkOKKM_model.glb'
+          fetch_model ravenhold 'https://v3b.fal.media/files/b/0ab5ca9a/6LHE0wBqys4lxXP7z-L-i_model.glb'
+          fetch_model residence 'https://v3b.fal.media/files/b/0ab5ca22/YojLc1HtyOEEriGI2Xjfk_model.glb'
+          fetch_model survivor 'https://v3b.fal.media/files/b/0ab5c907/EtgyJdC2fhxl5AvF9Bd_R_base_basic_pbr.glb'
+          fetch_model homestead 'https://v3b.fal.media/files/b/0ab5c647/EVKcfNXv2xxCFXTBiivSH_model.glb'
+      - name: Install asset downloader runtime
+        run: |
+          apt-get update
+          apt-get install -y python3 ca-certificates
+          python3 --version
+      - name: Acquire infected rigs
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/agentkaerf/FreeModels.git /tmp/deadshift-rigs
+          git -C /tmp/deadshift-rigs sparse-checkout set 'Zombie Apocalypse Kit - March 2024/Characters/glTF'
+          mkdir -p godot/assets/infected
+          cp -r '/tmp/deadshift-rigs/Zombie Apocalypse Kit - March 2024/Characters/glTF/.' godot/assets/infected/
+          rm -rf /tmp/deadshift-rigs
+      - name: Restore curated asset cache
+        id: asset-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot/assets/polyhaven
+            godot/assets/ambientcg
+          key: deadshift-curated-v2-${{ hashFiles('tools/fetch_polyhaven.py', 'tools/curate_ambientcg.py') }}
+      - name: Fetch Poly Haven collection
+        if: steps.asset-cache.outputs.cache-hit != 'true'
+        run: python3 tools/fetch_polyhaven.py
+      - name: Curate ambientCG village materials
+        if: steps.asset-cache.outputs.cache-hit != 'true'
+        run: python3 tools/curate_ambientcg.py
+      - name: Import and validate
+        shell: bash
+        run: |
+          set -o pipefail
+          apt-get update && apt-get install -y xvfb xauth libgl1-mesa-dri libgl1 libegl1 mesa-vulkan-drivers libvulkan1 libxcursor1 libxinerama1 libxi6 libxrandr2 libxkbcommon0 libxrender1 libfontconfig1 fontconfig fonts-dejavu-core
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --display-driver x11 --rendering-method mobile --audio-driver Dummy --path godot --editor --import 2>&1 | tee /tmp/import.log
+          godot --headless --path godot --quit-after 600 2>&1 | tee /tmp/runtime.log
+          godot --headless --path godot --script res://tests/gameplay_test.gd 2>&1 | tee /tmp/gameplay.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/import.log /tmp/runtime.log /tmp/gameplay.log | grep -vF 'Condition "!portal_desktop" is true.'; then exit 1; fi
+      - name: Reclaim temporary build storage
+        shell: bash
+        run: |
+          apt-get clean
+          rm -rf /var/lib/apt/lists/*
+          df -h "$GITHUB_WORKSPACE" | tee /tmp/disk-space.log
+          du -sh godot/assets godot/.godot "$HOME/.local/share/godot/export_templates" 2>/dev/null | tee -a /tmp/disk-space.log
+      - name: Export Android
+        shell: bash
+        run: |
+          set -o pipefail
+          test -s "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_source.zip"
+          mkdir -p godot/android/build
+          unzip -oq "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_source.zip" -d godot/android/build
+          printf "4.5.1.stable\n" > godot/android/.build_version
+          touch godot/android/build/.gdignore
+          sed -i 's/gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/;s/package\/signed=true/package\/signed=false/' godot/export_presets.cfg
+          godot --headless --verbose --path godot --export-debug Android "$GITHUB_WORKSPACE/build/unsigned.apk" 2>&1 | tee /tmp/export.log
+          test -s build/unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/unsigned.apk
+          rm -rf godot/android/build/build godot/android/build/assets
+          df -h "$GITHUB_WORKSPACE" | tee -a /tmp/disk-space.log
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -P 16 -f 4 build/unsigned.apk build/aligned.apk
+          rm build/unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$HOME/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out build/DeadShift-Godot-debug.apk build/aligned.apk
+          rm build/aligned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs build/DeadShift-Godot-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 build/DeadShift-Godot-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/DeadShift-Godot-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree build/DeadShift-Godot-debug.apk AndroidManifest.xml | tee /tmp/android-manifest.txt
+          python3 -c 'import re; from pathlib import Path; s=Path("/tmp/android-manifest.txt").read_text(); a=re.findall(r"android:authorities[^=]*=\x22([^\x22]+)\x22",s); assert len(a)==len(set(a)), a; assert re.search(r"android:screenOrientation[^\n]*0x0(?:\s|$)",s), "Landscape orientation missing"'
+          unzip -l build/DeadShift-Godot-debug.apk | grep lib/arm64-v8a/
+          python3 tools/check_apk.py build/DeadShift-Godot-debug.apk
+          sha256sum build/DeadShift-Godot-debug.apk
+      - name: Preserve export diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-diagnostics
+          path: |
+            /tmp/disk-space.log
+            /tmp/android-manifest.txt
+            /tmp/export.log
+            /tmp/import.log
+            /tmp/runtime.log
+            /tmp/gameplay.log
+            godot/assets/polyhaven/manifest.json
+            godot/assets/ambientcg/selection.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeadShift-Godot-APK
+          path: build/DeadShift-Godot-debug.apk
+          if-no-files-found: error
