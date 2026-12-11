@@ -40,3 +40,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [First village projects and survivor milestones](../preproduction/FIRST_VILLAGE_PROJECTS.md) are playable and have independent village persistence. Combat checkpoint integration remains open; P08 is not marked complete.
 
 - [Two ten-wave builds](../preproduction/TEN_WAVE_VILLAGE_BALANCE.md) clear with the new village milestones; the expanded fronts now begin with north pressure and shorter gaps. Full balance acceptance is still open.
+
+- [Wave-prep forecast and per-front counts](../preproduction/WAVE_PREP_PROOF.md) now agree with the deployed roster; compact Godot viewport and live spawn tests passed. This does not replace the final HUD and device-review gates.

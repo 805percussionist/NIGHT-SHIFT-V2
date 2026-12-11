@@ -51,7 +51,7 @@ static func lateral_offset(wave: int, actor_id: int) -> float:
 
 static func counterplay_hint(roles: Dictionary) -> String:
 	if int(roles.get(&"brute",0)) > 0:
-		return "Brute armor: use Precision to pierce it."
+		return "Precision pierces brute armor."
 	if int(roles.get(&"runner",0)) > 0:
-		return "Runners: Frost slows their approach."
-	return "Walker packs: Repeaters fire quickly."
+		return "Frost slows fast runners."
+	return "Repeaters fire rapidly."

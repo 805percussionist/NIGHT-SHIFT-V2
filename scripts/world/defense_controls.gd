@@ -29,7 +29,8 @@ func install(game: Defense) -> void:
 	_bar.offset_right = -14.0
 	_bar.anchor_top = 1
 	_bar.anchor_bottom = 1
-	_bar.offset_top = -136
+	_bar.offset_top = -166
+	_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bar.offset_bottom = -12
 	add_child(_bar)
 	var rows := VBoxContainer.new()
@@ -42,6 +43,7 @@ func install(game: Defense) -> void:
 	_forecast = Label.new()
 	_forecast.name = "Forecast"
 	_forecast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_forecast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(_forecast)
 	_message = Label.new()
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -52,7 +54,7 @@ func install(game: Defense) -> void:
 	rows.add_child(line)
 	_role = OptionButton.new()
 	_role.name = "Role"
-	_role.custom_minimum_size = Vector2(130,44)
+	_role.custom_minimum_size = Vector2(130,48)
 	for role in Roles.ORDER:
 		_role.add_item("%s · %d" % [Roles.label(role),Roles.PRICES[role]])
 	line.add_child(_role)
@@ -80,7 +82,7 @@ func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -
 	var button := Button.new()
 	button.name = id
 	button.text = title
-	button.custom_minimum_size = Vector2(86,44)
+	button.custom_minimum_size = Vector2(86,48)
 	row.add_child(button)
 	button.pressed.connect(handler)
 	return button
@@ -93,7 +95,7 @@ func _refresh() -> void:
 		var incoming := _game.wave_forecast()
 		_forecast.text = _forecast_line(incoming)
 		if quote == null:
-			_forecast.text += "\n" + Horde.counterplay_hint(incoming.roles)
+			_forecast.text += " · " + Horde.counterplay_hint(incoming.roles)
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
 	_build.visible = phase == Run.Phase.PREP and quote == null
 	_deploy.visible = _build.visible
@@ -135,4 +137,4 @@ func _forecast_line(plan: Dictionary) -> String:
 	var fronts := PackedStringArray()
 	for front in plan.fronts:
 		fronts.append(String(front).capitalize())
-	return ", ".join(groups) + " · " + "/".join(fronts)
+	return ", ".join(groups) + "\n" + "/".join(fronts)
