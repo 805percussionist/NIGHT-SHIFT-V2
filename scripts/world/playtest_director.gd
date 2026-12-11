@@ -11,6 +11,8 @@ var damage := 12.0
 var cooldown := 0.0
 var status: Label
 var next_button: Button
+var retry_button: Button
+var upgrade: Button
 @onready var clock = $Clock
 @onready var zone = $DefenseZone
 func _ready() -> void:
@@ -27,20 +29,28 @@ func _ready() -> void:
 	next_button.custom_minimum_size = Vector2(220,64)
 	panel.add_child(next_button)
 	next_button.pressed.connect(func(): clock.request_wave())
-	var upgrade := Button.new()
+	upgrade = Button.new()
 	upgrade.text = "UPGRADE DAMAGE (50)"
 	upgrade.custom_minimum_size = Vector2(220,64)
 	panel.add_child(upgrade)
 	upgrade.pressed.connect(func():
-		if credits >= 50:
+		if health > 0 and credits >= 50:
 			credits -= 50
 			damage += 5.0)
+	retry_button = Button.new()
+	retry_button.text = "RETRY"
+	retry_button.custom_minimum_size = Vector2(220,64)
+	panel.add_child(retry_button)
+	retry_button.hide()
+	retry_button.pressed.connect(func(): get_tree().reload_current_scene())
 func _queue_wave() -> void:
 	wave += 1
 	queued.append(wave)
 func _process(delta: float) -> void:
 	if health <= 0:
 		next_button.disabled = true
+		upgrade.disabled = true
+		retry_button.show()
 		status.text = "DEFENSE LOST — restart game"
 		for g in groups:
 			for c in g.controllers: c.set_physics_process(false)
