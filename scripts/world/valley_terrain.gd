@@ -22,12 +22,17 @@ func _ready() -> void:
 			var d := Vector3(x+step,elevation(x+step,z+step),z+step)
 			for p in [a,b,c,b,d,c]:
 				st.set_uv(Vector2(p.x,p.z)/8.0)
+				var broad := noise.get_noise_2d(p.x * 1.7, p.z * 1.7)
+				var detail := noise.get_noise_2d(p.x * 13.0, p.z * 13.0)
+				var tint := Color("#354336").lerp(Color("#72765a"), clampf(0.5 + broad * 0.65 + detail * 0.15, 0.0, 1.0))
+				st.set_color(tint)
 				st.add_vertex(p)
 	st.generate_normals()
 	var ground := MeshInstance3D.new()
 	ground.mesh = st.commit()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#414e3b")
+	mat.albedo_color = Color.WHITE
+	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
 	ground.material_override = mat
 	add_child(ground)
