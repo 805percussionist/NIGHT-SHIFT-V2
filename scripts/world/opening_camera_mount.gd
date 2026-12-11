@@ -16,6 +16,8 @@ func _ready() -> void:
 	if not camera.calibrate_home(landmarks, 16.0 / 9.0, 0.09):
 		push_error("Opening battlefield camera could not calibrate; keeping startup fallback pose.")
 	camera.make_current()
+	if not $BattlefieldTouch.bind(camera):
+		push_error("Opening camera touch controls could not bind.")
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()

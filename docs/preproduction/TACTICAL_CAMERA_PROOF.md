@@ -17,3 +17,9 @@ The script directly checks Godot's projected points against the viewport at **96
 The actual startup scene now uses the tactical camera. Its home is fitted from the native road and route, four complete pad bounds, and the ryokan geometry including the gate and roof. It preserves the existing static opening pose only as a fallback for failed calibration. It does not frame the whole expansion terrain.
 
 Godot 4.5.1: `--headless --path . --script tests/test_tactical_world.gd` proves framing of the real geometry at 960×540, 1280×720 and 1600×720, including exact home restore after moving and zooming. The rendered 1280×720 startup was inspected, including both pad columns and the ryokan roof. Standalone touch and cinema fixtures still pass, but their input/UI are separate W04/W05 integrations.
+
+## Mounted touch routing (W04)
+
+The startup scene now binds `BattlefieldTouch` to the calibrated native Camera3D. A single drag pans within the opening bounds and two fingers pinch between 60% and 118% of the home frame height. A GUI consuming input takes precedence; an unclaimed stationary release emits one field-selection intent, not a purchase. Dragging, pinching, a cancelled contact, and suspending input do not emit that intent. The pad hit-test and full build UI remain separate work. The code owns no economy state.
+
+Godot 4.5.1: `--headless --path . --script tests/test_touch_world.gd` sends synthetic screen touches through the actual boot scene's viewport. A menu Control receives its events while the world camera stays put; field drag and pinch change camera position and size without changing a wired placement test fixture's selected pad or credits. A deliberate field tap selects in that fixture and still spends zero. Camera, placement and opening-world regression scripts pass. This verifies Godot routing, not physical touch hardware.

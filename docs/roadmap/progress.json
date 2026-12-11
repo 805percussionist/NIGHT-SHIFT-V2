@@ -1,6 +1,6 @@
 {
   "phase": "Vertical slice development",
-  "active": "W04",
+  "active": "W05",
   "done": {
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",
     "F02": "docs/preproduction/BLUEPRINT_RECONCILIATION.md",
@@ -25,7 +25,8 @@
     "W01": "docs/preproduction/NORTH_LANE_PROOF.md: native startup scene loads 29 m north route and four blueprint pads with 1.2 m road clearance; route and pads frame at startup.",
     "W02": "docs/preproduction/RYOKAN_OBJECTIVE_PROOF.md: actual startup render shows the open gate, approach and protected ryokan; 256 m scaffold and gate clearance verified.",
     "W07": "docs/preproduction/CAMP_WORLD_PROOF.md: registered paving and timber applied to native camp, with dusk render and verified clear road/pad corridor.",
-    "W03": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: mounted startup camera fits complete road, pads and ryokan at three landscape sizes; exact home restore and rendered startup verified."
+    "W03": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: mounted startup camera fits complete road, pads and ryokan at three landscape sizes; exact home restore and rendered startup verified.",
+    "W04": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: live battlefield viewport binds bounded drag/pinch; GUI owns menu touches and camera gestures do not select or spend."
   },
   "blocked": {}
 }
