@@ -30,6 +30,7 @@ func _ready() -> void:
 	add_child(refuge)
 	_build_refuge()
 	_build_courtyard()
+	_build_gate()
 func road(a: Vector3,b: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
@@ -84,3 +85,19 @@ func _build_courtyard() -> void:
 		_piece(Vector3(x,3.85,32),Vector3(1.2,0.2,1.2),Color("#343b3d"))
 	for x in range(-30,31,3):
 		_piece(Vector3(float(x),0.12,28),Vector3(2.5,0.24,1.1),Color("#68645a"))
+
+func _build_gate() -> void:
+	var red := Color("#783b30")
+	var dark := Color("#302e2b")
+	for x in [-5.0,5.0]:
+		_piece(Vector3(x,3.5,34),Vector3(0.85,7.0,0.85),red)
+		_piece(Vector3(x,0.45,34),Vector3(1.15,0.9,1.15),dark)
+	_piece(Vector3(0,6.3,34),Vector3(12,0.55,0.8),red)
+	_piece(Vector3(0,7.5,34),Vector3(14,0.65,1.25),dark)
+	for side in [-1.0,1.0]:
+		var cap := _piece(Vector3(side*7.0,7.8,34),Vector3(2.1,0.65,1.25),dark)
+		cap.rotation.z = side*0.19
+		for i in range(7):
+			var x := side*(8.0+float(i)*3.4)
+			_piece(Vector3(x,0.65,35),Vector3(3.2,1.3,0.7),Color("#66635a"))
+			_piece(Vector3(x,1.4,35),Vector3(3.4,0.2,0.95),dark)
