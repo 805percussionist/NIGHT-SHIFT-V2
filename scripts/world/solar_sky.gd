@@ -4,13 +4,14 @@ extends Node3D
 @export_range(0.0, 24.0) var hour: float = 6.0
 @export var preview_cycle: bool = false
 @export var seconds_per_day: float = 360.0
-var sky_material: ProceduralSkyMaterial
+var sky_material: ShaderMaterial
 func _ready() -> void:
 	if not is_instance_valid(world):
 		return
 	world.environment = Environment.new() if world.environment == null else world.environment.duplicate() as Environment
 	var env := world.environment
-	sky_material = ProceduralSkyMaterial.new()
+	sky_material = ShaderMaterial.new()
+	sky_material.shader = preload("res://scripts/world/sky_atmosphere.gdshader")
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	env.sky = sky
@@ -30,10 +31,10 @@ func apply_hour(value: float) -> void:
 	var day := smoothstep(-0.12, 0.28, elevation)
 	var twilight := 1.0 - smoothstep(0.0, 0.35, absf(elevation))
 	var horizon := Color("#28354d").lerp(Color("#c4d2ce"), day).lerp(Color("#e6a16b"), twilight * 0.8)
-	sky_material.sky_top_color = Color("#10182c").lerp(Color("#6595b0"), day)
-	sky_material.sky_horizon_color = horizon
-	sky_material.ground_horizon_color = horizon
-	sky_material.ground_bottom_color = Color("#17221e").lerp(Color("#586451"), day)
+	sky_material.set_shader_parameter("zenith", Color("#10182c").lerp(Color("#6595b0"), day))
+	sky_material.set_shader_parameter("horizon", horizon)
+	sky_material.set_shader_parameter("night", 1.0 - day)
+	sky_material.set_shader_parameter("sun_direction", Vector3(cos(angle), elevation, 0.12).normalized())
 	var env := world.environment
 	env.ambient_light_color = Color("#8594bc").lerp(Color("#fff0d3"), day)
 	env.ambient_light_energy = lerpf(0.28, 0.75, day)
