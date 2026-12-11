@@ -18,7 +18,8 @@
     "A03": "docs/preproduction/INFECTED_RIG_PROBE.md: five clips and foot-bone alignment sampled in native Godot at tactical distance; crowd performance remains open.",
     "V01": "docs/preproduction/AUDIO_CUE_MAP.md: six Godot buses tested, cue rights and overlap rules mapped, rejected and uncleared audio excluded.",
     "U01": "docs/preproduction/HUD_PORT_PROOF.md: typed snapshots and named commands verified; screens cannot mutate authoritative state.",
-    "A06": "docs/preproduction/VISUAL_FALLBACK_PROOF.md: render and tests prove distinct missing-mesh/clip fallbacks without mutating actor collision or IDs."
+    "A06": "docs/preproduction/VISUAL_FALLBACK_PROOF.md: render and tests prove distinct missing-mesh/clip fallbacks without mutating actor collision or IDs.",
+    "A04": "docs/preproduction/MATERIAL_LIBRARY_PROOF.md: two native tiled materials and six texture imports; same-light render and 68.4% source-byte reduction."
   },
   "blocked": {}
 }

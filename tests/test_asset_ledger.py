@@ -12,7 +12,7 @@ class AssetLedgerTests(unittest.TestCase):
 
     def test_eight_preregistered_candidates_validate(self):
         self.assertEqual(validate_assets(self.data), [])
-        self.assertEqual(len(self.data["candidates"]), 8)
+        self.assertEqual(len([row for row in self.data["candidates"] if not row["id"].startswith("v2-")]), 8)
 
     def test_holds_and_unconfirmed_licenses_do_not_imply_import(self):
         for key in ("private_probe", "game_import", "release"):
