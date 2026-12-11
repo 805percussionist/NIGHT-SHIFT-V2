@@ -11,6 +11,7 @@ const TierVisual := preload("res://scripts/tower_tier_visual.gd")
 const Hud := preload("res://scripts/hud_port.gd")
 const Horde := preload("res://scripts/world/horde_rules.gd")
 const Roles := preload("res://scripts/world/tower_roles.gd")
+const FiringHead := preload("res://scripts/world/turret_firing_head.gd")
 const TOWER_RANGE := 9.0
 const FIRE_TICKS := 10
 const WAVE_REWARD := 35
@@ -33,7 +34,7 @@ class Enemy:
 class Tower:
 	var mesh: Node3D
 	var cooldown := 0
-	var flash: MeshInstance3D
+	var firing_head: FiringHead
 	var appearance: Node3D
 	var role: StringName = &"ballistic"
 	var chill_ticks := 0
@@ -231,20 +232,9 @@ func _mount_tower(pad: StringName, role: StringName, price: int) -> void:
 	tower.appearance = skin
 	_set_tower_stats(tower,1)
 	tower.mesh = visual
-	var flash := MeshInstance3D.new()
-	var ring := CylinderMesh.new()
-	ring.bottom_radius = 0.28
-	ring.top_radius = 0.12
-	ring.height = 0.24
-	flash.mesh = ring
-	flash.position = Vector3(0,1.24,0)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#ffe7a3")
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flash.material_override = material
-	flash.hide()
-	visual.add_child(flash)
-	tower.flash = flash
+	tower.firing_head = FiringHead.new()
+	visual.add_child(tower.firing_head)
+	tower.firing_head.bind(role)
 	_towers[pad] = tower
 	feedback.emit("%s built" % Roles.label(role))
 	changed.emit()
@@ -267,7 +257,7 @@ func _upgrade_tower(pad: StringName, tier: int, price: int) -> void:
 			if part is MeshInstance3D:
 				part.material_override = toned
 	_set_tower_stats(tower,tier)
-	tower.flash.position.y = 1.53 if tier == 2 else 1.89
+	tower.firing_head.set_tier(tier)
 	feedback.emit("%s upgraded to tier %d" % [Roles.label(tower.role),tier])
 	changed.emit()
 	if price>0:
@@ -306,7 +296,7 @@ func _tick(_seed: int, tick: int) -> void:
 	if run.phase != Run.Phase.DEFENDING:
 		return
 	for tower in _towers.values():
-		tower.flash.hide()
+		tower.firing_head.step()
 		tower.cooldown = maxi(0,tower.cooldown-1)
 		if tower.cooldown > 0:
 			continue
@@ -314,7 +304,7 @@ func _tick(_seed: int, tick: int) -> void:
 		if target == null:
 			continue
 		tower.cooldown = tower.fire_ticks
-		tower.flash.show()
+		tower.firing_head.fire(target.follower.global_position)
 		target.hp -= Roles.damage_against(tower.role,tower.damage,target.armor)
 		target.slow_ticks = maxi(target.slow_ticks,tower.chill_ticks)
 		if target.hp <= 0 and _director.resolve(target.wave,target.id):
@@ -368,7 +358,7 @@ func _phase_changed(_before: int, after: int) -> void:
 			_remove(actor)
 	if after == Run.Phase.REPORT or after == Run.Phase.DEFEAT:
 		for tower in _towers.values():
-			tower.flash.hide()
+			tower.firing_head.clear()
 	changed.emit()
 
 
