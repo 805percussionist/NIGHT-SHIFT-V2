@@ -1,6 +1,7 @@
 extends Node3D
 ## Licensed scenery on the actual battlefield. Normalize authored GLB scale and
 ## keep the original collision/route ownership; environment art is visual only.
+const SakuraFinish := preload("res://scripts/world/sakura_ground_finish.gd")
 const PLAN := [
 	["Machiya","kyoto-machiya-townhouse",Vector3(-16.2,0,-6.2),Vector3(5.0,5.2,5.4)],
 	["Residence","japanese-suburban-house",Vector3(16.8,0,-6.4),Vector3(5.1,4.7,5.2)],
@@ -47,6 +48,8 @@ func _ready() -> void:
 		var model := prefab.instantiate() as Node3D
 		model.name = name_hint
 		add_child(model)
+		if name_hint == "Sakura":
+			SakuraFinish.apply(model)
 		var bounds := _scan(model,model.global_transform.affine_inverse())
 		if not bounds.has_volume():
 			model.queue_free()

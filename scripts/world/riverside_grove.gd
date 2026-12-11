@@ -1,6 +1,7 @@
 extends Node3D
 ## Small grove on the far bank. Reuse the licensed meshes already mounted by
 ## VillageLandmarks rather than adding another set of textures to Android.
+const SakuraFinish := preload("res://scripts/world/sakura_ground_finish.gd")
 const MAPLE := preload("res://assets/environment/mint/japanese-maple-tree.glb")
 const SAKURA := preload("res://assets/environment/mint/pink-cherry-blossom-tree.glb")
 const TREES := [
@@ -15,6 +16,8 @@ func _ready() -> void:
 	for spec in TREES:
 		var tree := (spec[0] as PackedScene).instantiate() as Node3D
 		add_child(tree)
+		if spec[0] == SAKURA:
+			SakuraFinish.apply(tree)
 		var local_from_world := tree.global_transform.affine_inverse()
 		var bounds := AABB()
 		for child in tree.find_children("*","MeshInstance3D",true,false):
