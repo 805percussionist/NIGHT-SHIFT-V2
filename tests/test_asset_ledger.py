@@ -30,7 +30,7 @@ class AssetLedgerTests(unittest.TestCase):
     def test_metadata_only_does_not_require_hash_and_cannot_be_verified(self):
         data = deepcopy(self.data)
         row = data["candidates"][0]
-        row.update(verification="metadata_only", sha256=None, bytes=None, license_verified=False)
+        row.update(verification="metadata_only", sha256=None, bytes=None, license_verified=False, import_state="candidate")
         self.assertEqual(validate_assets(data), [])
         row["import_state"] = "private_probe"
         self.assertTrue(validate_assets(data))

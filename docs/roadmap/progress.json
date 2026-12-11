@@ -13,7 +13,8 @@
     "F09": "docs/RISKS.md: eight risks ranked with accountable roles, checks and fallbacks; unresolved risks remain visible.",
     "F10": "docs/preproduction/EXIT_REVIEW.md: foundation and clean native boot verified; permission to build proof, not slice acceptance.",
     "A01": "docs/preproduction/ASSET_LEDGER.md: eight exact-file candidates with credits, dependencies, intended use, fallbacks and import controls; zero imports.",
-    "C01": "docs/preproduction/RUN_CONTROLLER_PROOF.md: native standalone controller passed deterministic fixed tick, pause, report, and defeat checks."
+    "C01": "docs/preproduction/RUN_CONTROLLER_PROOF.md: native standalone controller passed deterministic fixed tick, pause, report, and defeat checks.",
+    "A02": "docs/preproduction/TURRET_IMPORT_PROBE.md: native Godot render and dimensions verified; baked mesh rejected for aiming."
   },
   "blocked": {}
 }
