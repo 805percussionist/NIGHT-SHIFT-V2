@@ -29,6 +29,7 @@ func _ready() -> void:
 	refuge.position = Vector3(0,0,48)
 	add_child(refuge)
 	_build_refuge()
+	_build_courtyard()
 func road(a: Vector3,b: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
@@ -74,3 +75,12 @@ func _piece(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
 	add_child(instance)
 	instance.position = at
 	return instance
+
+func _build_courtyard() -> void:
+	_piece(Vector3(0,0.06,45),Vector3(64,0.12,34),Color("#777363"))
+	for x in [-30.0,-15.0,15.0,30.0]:
+		_piece(Vector3(x,1.8,32),Vector3(0.32,3.6,0.32),Color("#483b30"))
+		_piece(Vector3(x,3.3,32),Vector3(0.85,0.9,0.85),Color("#e2b57b"))
+		_piece(Vector3(x,3.85,32),Vector3(1.2,0.2,1.2),Color("#343b3d"))
+	for x in range(-30,31,3):
+		_piece(Vector3(float(x),0.12,28),Vector3(2.5,0.24,1.1),Color("#68645a"))
