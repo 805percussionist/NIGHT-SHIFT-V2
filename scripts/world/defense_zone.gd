@@ -31,6 +31,7 @@ func _ready() -> void:
 	_build_refuge()
 	_build_courtyard()
 	_build_gate()
+	_build_garden()
 func road(a: Vector3,b: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
@@ -101,3 +102,27 @@ func _build_gate() -> void:
 			var x := side*(8.0+float(i)*3.4)
 			_piece(Vector3(x,0.65,35),Vector3(3.2,1.3,0.7),Color("#66635a"))
 			_piece(Vector3(x,1.4,35),Vector3(3.4,0.2,0.95),dark)
+
+func _build_garden() -> void:
+	for side in [-1.0,1.0]:
+		var center := Vector3(side*39.0,0,48)
+		_piece(center+Vector3.UP*0.18,Vector3(12,0.36,18),Color("#555846"))
+		for j in range(4):
+			var p := center+Vector3(0,0,float(j)*4.0-6.0)
+			_piece(p+Vector3.UP*0.24,Vector3(3,0.18,2.2),Color("#8b8575"))
+		for j in range(3):
+			var p := center+Vector3(side*3.0,0,float(j)*6.0-6.0)
+			_piece(p+Vector3.UP*2.0,Vector3(0.55,4,0.55),Color("#514034"))
+			var crown := MeshInstance3D.new()
+			var mesh := SphereMesh.new()
+			mesh.radius = 2.5
+			mesh.height = 3.2
+			mesh.radial_segments = 12
+			mesh.rings = 6
+			crown.mesh = mesh
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color("#9c514c")
+			mat.roughness = 0.9
+			crown.material_override = mat
+			add_child(crown)
+			crown.position = p+Vector3.UP*4.2
