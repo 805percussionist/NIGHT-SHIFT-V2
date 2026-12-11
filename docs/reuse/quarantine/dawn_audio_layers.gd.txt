@@ -1,0 +1,31 @@
+extends RefCounted
+# Independent audio envelopes driven by the shared solar clock.
+const SILENT := -80.0
+const LAYERS := {
+	"dawn_music": [0.0, 52.0, -7.0],
+	"breeze": [5.0, 22.0, -24.0],
+	"stream": [18.0, 36.0, -25.0],
+	"birds_primary": [27.0, 40.0, -18.0],
+	"birds_secondary": [34.0, 52.0, -24.0],
+	"leaves": [34.0, 52.0, -29.0],
+	"village": [42.0, 52.0, -28.0]
+}
+const SUNSET_EXIT := {
+	"dawn_music": [0.0, 0.35],
+	"village": [0.15, 0.65],
+	"birds_secondary": [0.1, 0.45],
+	"birds_primary": [0.25, 0.75],
+	"leaves": [0.4, 0.95],
+	"breeze": [0.5, 1.0],
+	"stream": [0.65, 1.0]
+}
+static func dawn_db(layer: String, seconds: float) -> float:
+	if not LAYERS.has(layer): return SILENT
+	var p: Array = LAYERS[layer]
+	return lerpf(SILENT,float(p[2]),smoothstep(float(p[0]),float(p[1]),seconds))
+static func sunset_db(layer: String, progress: float) -> float:
+	if not LAYERS.has(layer): return SILENT
+	var p: Array = SUNSET_EXIT[layer]
+	return lerpf(float(LAYERS[layer][2]),SILENT,smoothstep(float(p[0]),float(p[1]),progress))
+static func night_bed_db(progress: float) -> float:
+	return lerpf(SILENT,-18.0,smoothstep(0.2,1.0,progress))
