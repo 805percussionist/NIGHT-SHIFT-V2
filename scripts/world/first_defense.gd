@@ -187,12 +187,11 @@ func wave_forecast() -> Dictionary:
 	var fronts: Array[StringName] = [&"north"]
 	if run.wave >= 3:
 		fronts.assign(_routes.keys())
-		fronts.sort()
+		fronts = Queue.order_fronts(fronts,&"north")
 	next["fronts"] = fronts
-	var ordered := Queue.order_fronts(fronts,&"north")
 	var totals: Dictionary[StringName,int] = {}
 	for i in range(int(next.total)):
-		var id := ordered[Queue.front_index(i,ordered.size())]
+		var id := fronts[Queue.front_index(i,fronts.size())]
 		totals[id] = totals.get(id,0)+1
 	next["front_totals"] = totals
 	return next

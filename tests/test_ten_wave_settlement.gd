@@ -76,7 +76,7 @@ func play(mixed: bool) -> bool:
 			var entry_set := {}
 			for id in entries.slice(0,3):
 				entry_set[id] = true
-			ok = ok and not entries.is_empty() and entries[0]==&"north" and entry_set.size()==3 and first_action<8.0
+			ok = ok and entries.slice(0,3) == before.fronts and entry_set.size()==3 and first_action<8.0
 		if wave == 10:
 			ok = ok and before.get("closing_role",&"") == &"brute" and cast.size() == before.total
 			ok = ok and not cast.is_empty() and cast.back() == &"brute"

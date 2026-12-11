@@ -75,7 +75,6 @@ func install(game: Defense) -> void:
 	_refresh()
 
 func set_cinematic(value: bool) -> void:
-
 	_bar.visible = not value
 
 func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -> Button:
