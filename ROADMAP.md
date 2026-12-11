@@ -93,3 +93,20 @@ Each uninterrupted transition (day to night and night to day) runs for 60 second
 ## Survivor camp production refinement (2026-12-11)
 
 Reference-led native village dressing begins with essential day-one water supplies, then reveals a rainwater shelter, drying rack and licensed potted plants, weathered storehouse details and a staffed-looking bridgekeeper shelter as the existing projects are purchased. Maintain the visual narrative of salvaged materials and humble human occupation; upgrade details rather than spawning a completed town. Curved clay roof courses, textured timber, restrained original inked fabric, dusk lantern fade and small construction-dust feedback are integrated. The effect does not replay on load or change gameplay currency. Preserve river, lanes, pads, save format and existing settlement milestones. [Implementation and evidence](docs/preproduction/SURVIVOR_CAMP_DETAILS_PROOF.md). Final live visual and Android proof remain open.
+
+## Integration-first execution queue — 2026-12-11
+
+This queue governs batching without changing packet acceptance or deleting approved features. The audit records 42/100 accepted packets; U04 is mounted but unaided first-play acceptance remains open. Playtest 005 is not current main. Preserve existing saves, river, three-view world continuity and 60-second atmospheric transitions.
+
+| Batch | Work and dependencies | Exit evidence |
+| --- | --- | --- |
+| I1 | Reconcile main, unpublished branches, asset ledger and APK 005; classify each existing feature as concept, asset, mounted, native-verified, packaged or phone-verified. | Exact revisions, scene/resource paths, missing dependencies and explicit merge dispositions. |
+| I2 | World: integrate vetted buildings and props, curved/graded lanes only after route validation, mountain/river/vegetation coherence, camp milestones, contextual dust and mist. | Matched native day/night and before/after milestone frames; route, camera, save and performance checks. |
+| I3 | Combat art: existing infected assets and animation, articulated turret components or documented fallback, muzzle/recoil/impact feedback; preserve combat math. | Actual live actors and towers in startup scene; targeting, animation, crowd and resource-budget checks. |
+| I4 | U04/U05/U06 and V02/V03/V05: first-play cues, after-action report, real upgrade deltas, readable HUD, Living Ink weather edges and cleared ambience. | Native interaction and accounting checks; no duplicate reward, blocked touch or unreadable combat. |
+| I5 | Remaining slice requirements: five eligible tower roles, distinct boss, ten representative waves, two viable builds and persistent settlement progression. | Native end-to-end regression and recorded build strategies; unresolved gates stay open. |
+| I6 | Consolidated candidate validation, then explicit owner approval for APK export and physical-device test. | Exact source/package revision, upgrade signature, phone captures, save/Continue and performance evidence. |
+
+Batch independent work when safe; run lightweight source/native checks during implementation, consolidate runtime and device checks after meaningful feature batches. Do not require an APK or phone test after each minor change. Commit counts are not acceptance criteria. Existing approved ideas remain in their packets/backlog; this queue prioritizes integration rather than imposing a new feature ban. Other repositories are reference/code/asset sources subject to provenance and compatibility, never replacement projects. No new spending.
+
+Session ledger entry (roadmap-only): reviewed ROADMAP, CHECKPOINT, PLAYABLE_IMPLEMENTATION_AUDIT and BLUEPRINT_RECONCILIATION; one documentation update, zero gameplay changes, assets, bug fixes or tests. AGENTS.md unavailable at main path; local working tree and unpublished branches not inspected in this session. Next critical action: I1 reconciliation, then I2 native world integration. No packet status advanced.
