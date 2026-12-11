@@ -5,6 +5,7 @@
     "W08": "docs/preproduction/STARTER_LANE_READABILITY.md: same-camera day/dusk paving and gate-light comparison, plus bounded dusk lights.",
     "W09": "docs/preproduction/STARTER_LANE_READABILITY.md: rendered a live wave with one tower, nearest threat, gate and pad at standard and maximum zoom.",
     "A05": "docs/preproduction/STARTER_LANE_READABILITY.md: deployed Repeater, textured moving walkers and native ryokan share one actual Godot frame.",
+    "U05": "docs/preproduction/AFTER_ACTION_REPORT_PROOF.md: live result and reopening render at small landscape; no extra payout or wave start.",
     "U03": "docs/preproduction/STARTER_LANE_READABILITY.md: named pad and exact price confirmed in a small landscape render; cancel, affordability, stale quote and duplicate debit behavior checked.",
     "U02": "docs/preproduction/STARTER_LANE_READABILITY.md: compact active-wave readout checked at three landscape sizes, and rendered under pressure.",
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",

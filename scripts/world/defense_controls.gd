@@ -18,6 +18,8 @@ var _empty_warning := false
 var _next: Button
 var _restart: Button
 var _repair: Button
+var _last_recap: Button
+var _recap_open := false
 var _latest := ""
 
 var _bar: PanelContainer
@@ -76,6 +78,13 @@ func install(game: Defense) -> void:
 	_next = _action(line,"Next","Next preparation",game.next_wave)
 	_restart = _action(line,"Restart","Restart run",func() -> void:
 		get_tree().reload_current_scene())
+	var recap_line := HBoxContainer.new()
+	recap_line.name = "RecapActions"
+	recap_line.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_child(recap_line)
+	_last_recap = _action(recap_line,"LastRecap","Last wave report",func() -> void:
+		_recap_open = not _recap_open
+		_refresh())
 	game.changed.connect(_refresh)
 	game.feedback.connect(func(text: String) -> void:
 		_latest = text
@@ -86,12 +95,13 @@ func install(game: Defense) -> void:
 
 func set_cinematic(value: bool) -> void:
 	_bar.visible = not value
-	if value and _empty_warning:
+	if value and (_empty_warning or _recap_open):
 		_empty_warning = false
+		_recap_open = false
 		_refresh()
 
 func _request_deploy() -> void:
-	if _game.run.phase != Run.Phase.PREP:
+	if _game.run.phase != Run.Phase.PREP or _recap_open:
 		return
 	if _game.tower_count() == 0 and not _empty_warning:
 		_empty_warning = true
@@ -114,7 +124,12 @@ func _refresh() -> void:
 	var phase := _game.run.phase
 	_apply_combat_layout(phase == Run.Phase.DEFENDING)
 	var quote := _game.quote()
-	_forecast.visible = phase == Run.Phase.PREP
+	if phase != Run.Phase.PREP or quote != null or _empty_warning:
+		_recap_open = false
+	_last_recap.visible = phase == Run.Phase.PREP and quote == null and not _empty_warning and not _game.last_report().is_empty()
+	_last_recap.get_parent().visible = _last_recap.visible
+	_last_recap.text = "Back to prep" if _recap_open else "Last wave report"
+	_forecast.visible = phase == Run.Phase.PREP and not _recap_open
 	if _forecast.visible:
 		var incoming := _game.wave_forecast()
 		_forecast.text = _forecast_line(incoming)
@@ -124,7 +139,7 @@ func _refresh() -> void:
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
 	if phase != Run.Phase.PREP or quote != null or _game.tower_count() > 0:
 		_empty_warning = false
-	_deploy.visible = phase == Run.Phase.PREP and quote == null
+	_deploy.visible = phase == Run.Phase.PREP and quote == null and not _recap_open
 	_build.visible = _deploy.visible and not _empty_warning
 	_back_to_build.visible = _empty_warning
 	_deploy.text = "Start undefended" if _empty_warning else "Start wave"
@@ -153,18 +168,29 @@ func _refresh() -> void:
 		_message.text = "No towers placed. Tap Back to build, or start undefended."
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
-	elif phase == Run.Phase.REPORT:
-		var report := _game.last_report()
-		_message.text = "%d stopped · %d breached · +%d earned\n%d spent · %d gate HP repaired" % [
-			report.stopped,report.breached,report.earned,report.spent,report.repaired]
-	elif phase == Run.Phase.DEFEAT:
-		_message.text = "Gate lost. No clear reward. · %d spent" % _game.last_report().spent
+	elif phase == Run.Phase.REPORT or phase == Run.Phase.DEFEAT or _recap_open:
+		_message.text = _report_text(_game.last_report())
 	else:
 		var selected := _game.selected_pad()
 		var detail := Roles.hint(_game.build_role()) if current_tier == 0 else "Tier %d installed" % current_tier
 		if _latest.begins_with("Gate repaired"):
 			detail = _latest
 		_message.text = "Tap a blue pad beside the road to build." if selected.is_empty() else "%s selected · %s" % [_pad_label(selected),detail]
+
+
+func _report_text(report: Dictionary) -> String:
+	if report.is_empty():
+		return ""
+	var outcome := "clear" if report.cleared else "lost"
+	var gate := "Gate −%d HP" % report.gate_loss if report.gate_loss > 0 else "No gate damage"
+	var body := "Wave %d %s · %.1fs\n%d stopped · %d breached · %d tower damage\n%s · +%d earned · %d spent (%+d net)" % [
+		report.wave,outcome,report.seconds,report.stopped,report.breached,report.damage,
+		gate,report.earned,report.spent,report.net]
+	if report.repaired > 0:
+		body += "\n%d gate HP repaired in prep" % report.repaired
+	if report.unresolved > 0:
+		body += "\n%d infected unresolved" % report.unresolved
+	return body
 
 
 func _pad_label(id: StringName) -> String:
