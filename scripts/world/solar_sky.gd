@@ -37,12 +37,13 @@ func apply_hour(value: float) -> void:
 	sky_material.set_shader_parameter("sun_direction", Vector3(cos(angle), elevation, 0.12).normalized())
 	var env := world.environment
 	env.ambient_light_color = Color("#8594bc").lerp(Color("#fff0d3"), day)
-	env.ambient_light_energy = lerpf(0.28, 0.75, day)
+	env.ambient_light_energy = lerpf(0.38, 0.68, day)
 	env.fog_light_color = horizon
 	env.fog_density = lerpf(0.0028, 0.0014, day)
 	if is_instance_valid(sun):
 		var direction := Vector3(cos(angle), elevation, 0.12).normalized()
 		sun.look_at_from_position(sun.global_position, sun.global_position - direction, Vector3.UP)
 		sun.light_color = Color("#b0c4ee").lerp(Color("#fff0d2"), day).lerp(Color("#ffb478"), twilight * 0.7)
-		sun.light_energy = maxf(0.0, elevation) * 1.4
+		sun.light_energy = lerpf(0.12, 1.45, day) * maxf(0.22, absf(elevation))
 		sun.shadow_enabled = elevation > 0.04
+		sun.directional_shadow_max_distance = 220.0
