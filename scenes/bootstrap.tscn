@@ -1,10 +1,19 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
 [node name="Bootstrap" type="Node3D"]
 
 [node name="BootstrapCamera" type="Camera3D" parent="."]
-position = Vector3(0, 8, 10)
-rotation_degrees = Vector3(-38, 0, 0)
+position = Vector3(0, 29, 4)
+rotation_degrees = Vector3(-54, 0, 0)
 projection = 1
 current = true
-size = 16.0
+size = 32.0
+
+
+[node name="NorthLane" parent="." instance=ExtResource("1_lane")]
+
+[node name="BlockoutSun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-58, -28, 0)
+light_energy = 1.0
