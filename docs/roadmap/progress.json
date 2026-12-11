@@ -19,7 +19,8 @@
     "V01": "docs/preproduction/AUDIO_CUE_MAP.md: six Godot buses tested, cue rights and overlap rules mapped, rejected and uncleared audio excluded.",
     "U01": "docs/preproduction/HUD_PORT_PROOF.md: typed snapshots and named commands verified; screens cannot mutate authoritative state.",
     "A06": "docs/preproduction/VISUAL_FALLBACK_PROOF.md: render and tests prove distinct missing-mesh/clip fallbacks without mutating actor collision or IDs.",
-    "A04": "docs/preproduction/MATERIAL_LIBRARY_PROOF.md: two native tiled materials and six texture imports; same-light render and 68.4% source-byte reduction."
+    "A04": "docs/preproduction/MATERIAL_LIBRARY_PROOF.md: two native tiled materials and six texture imports; same-light render and 68.4% source-byte reduction.",
+    "A07": "docs/preproduction/TOWER_TIER_SILHOUETTES.md: three grayscale native tower tier shapes validated overhead and low oblique; no stat or origin changes."
   },
   "blocked": {}
 }
