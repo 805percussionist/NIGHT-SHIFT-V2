@@ -1,0 +1,45 @@
+name: Studio HD VFX acquisition
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/studio-vfx-hd.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-vfx-cc0
+          run-id: 48731123595
+          github-token: ${{ github.token }}
+          path: previous
+      - run: git clone --depth 1 https://github.com/RPicster/Godot-particle-and-vfx-textures.git source
+      - run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, json, shutil
+          dst=pathlib.Path('studio-hd-vfx'); dst.mkdir()
+          seen={hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('previous').rglob('*') if p.is_file()}
+          rows=[]; duplicates=0
+          for p in pathlib.Path('source/textures').rglob('*'):
+              if not p.is_file(): continue
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h in seen:
+                  duplicates+=1; continue
+              seen.add(h)
+              rel=p.relative_to('source'); out=dst/rel; out.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(p,out)
+              rows.append(dict(path=str(rel),sha256=h,bytes=p.stat().st_size,source='https://github.com/RPicster/Godot-particle-and-vfx-textures',license='CC0-1.0'))
+          for name in ['LICENSE','README.md']: shutil.copyfile(pathlib.Path('source')/name,dst/name)
+          (dst/'manifest.json').write_text(json.dumps(rows,indent=2))
+          print('Unique files',len(rows),'duplicates skipped',duplicates)
+          assert rows
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-hd-vfx
+          path: studio-hd-vfx/
+          retention-days: 7
