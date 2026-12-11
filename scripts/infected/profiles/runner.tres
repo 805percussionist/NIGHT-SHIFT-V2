@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/infected/infected_motion_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+speed_mps = 5.0
+max_health = 30.0
+speed_variation = 0.25
+lateral_limit = 2.0
