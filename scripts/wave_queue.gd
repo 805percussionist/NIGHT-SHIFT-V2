@@ -8,8 +8,10 @@ var _cap := 0
 var _aborted := false
 var _active: Dictionary[int, bool] = {}
 
-func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int, leading_lane: StringName = &"") -> bool:
+func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int, leading_lane: StringName = &"", closing_role: StringName = &"") -> bool:
 	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear() and not _aborted):
+		return false
+	if not closing_role.is_empty() and not roles.has(closing_role):
 		return false
 	var canonical_lanes := order_fronts(lanes,leading_lane)
 	if canonical_lanes.is_empty():
@@ -39,6 +41,9 @@ func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, in
 		var role := mix[i]
 		mix[i] = mix[j]
 		mix[j] = role
+	if not closing_role.is_empty():
+		mix.remove_at(mix.rfind(closing_role))
+		mix.append(closing_role)
 	_deck.clear()
 	for i in range(mix.size()):
 		var lane_index := rng.randi_range(0,canonical_lanes.size()-1)

@@ -38,6 +38,18 @@ func _initialize() -> void:
 	check(not b.configure(7, 0, roles, lanes, 1), "invalid encounter rejected")
 	check(not b.configure(7, 4, {&"walker": 0}, lanes, 1), "empty encounter rejected")
 	check(not b.configure(7, 4, roles, [&"same", &"same"], 1), "duplicate lanes rejected")
+	var finale := Queue.new()
+	var tail_roles: Dictionary[StringName, int] = {&"walker":4,&"brute":2}
+	check(not finale.call("configure",19,10,tail_roles,lanes,6,&"", &"runner"),"unavailable finale role rejected")
+	var has_tail := bool(finale.call("configure",19,10,tail_roles,lanes,6,&"", &"brute"))
+	check(has_tail,"finale role accepted")
+	if has_tail:
+		var cast := finale.take_ready(6)
+		check(cast.size() == 6 and cast[5].role == &"brute", "existing brute enters last")
+		var brutes := 0
+		for actor in cast:
+			brutes += int(actor.role == &"brute")
+		check(brutes == 2, "no new brute added to the roster")
 	if failures == 0:
 		print("C03 fixture PASS: same seed/order, cap retains pending, all 32 resolve exactly once.")
 	quit(int(failures > 0))
