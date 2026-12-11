@@ -23,6 +23,7 @@ func bind(run: Run, routes: Dictionary[StringName, Path3D]) -> bool:
 	_run = run
 	_routes.assign(routes)
 	_run.fixed_tick.connect(_on_tick)
+	_run.phase_changed.connect(_on_phase_changed)
 	return true
 
 func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0, active_lanes: Array[StringName] = []) -> bool:
@@ -88,3 +89,9 @@ func _on_tick(_seed: int, tick: int) -> void:
 			_next_tick = tick + (_pack_break if _pack_size > 0 and _sent % _pack_size == 0 else _step_every)
 			counts_changed.emit(pending_count(),active_count())
 	_run.publish_wave_state(pending_count(),active_count(),_home_hp)
+
+
+func _on_phase_changed(_before: int, after: int) -> void:
+	if after == Run.Phase.DEFEAT:
+		_queue.abort()
+		counts_changed.emit(0,0)

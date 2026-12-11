@@ -5,10 +5,11 @@ var _encounter := 0
 var _deck: Array[Dictionary] = []
 var _cursor := 0
 var _cap := 0
+var _aborted := false
 var _active: Dictionary[int, bool] = {}
 
 func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int) -> bool:
-	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear()):
+	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear() and not _aborted):
 		return false
 	var canonical_lanes := lanes.duplicate()
 	canonical_lanes.sort()
@@ -38,6 +39,7 @@ func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, in
 		_deck.append({&"id": i + 1, &"role": mix[i], &"lane": canonical_lanes[rng.randi_range(0, canonical_lanes.size() - 1)]})
 	_cursor = 0
 	_encounter = encounter
+	_aborted = false
 	_cap = cap
 	return true
 
@@ -60,4 +62,10 @@ func active_count() -> int:
 	return _active.size()
 
 func is_clear() -> bool:
-	return _encounter > 0 and pending_count() == 0 and active_count() == 0
+	return _encounter > 0 and not _aborted and pending_count() == 0 and active_count() == 0
+
+func abort() -> void:
+	_deck.clear()
+	_cursor = 0
+	_active.clear()
+	_aborted = true
