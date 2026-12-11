@@ -13,6 +13,7 @@ var _cancel: Button
 var _deploy: Button
 var _next: Button
 var _restart: Button
+var _repair: Button
 var _latest := ""
 
 var _bar: PanelContainer
@@ -55,6 +56,7 @@ func install(game: Defense) -> void:
 	_buy = _action(line,"Confirm","Confirm",game.confirm_purchase)
 	_cancel = _action(line,"Cancel","Cancel",game.cancel_purchase)
 	_deploy = _action(line,"Deploy","Start wave",game.deploy)
+	_repair = _action(line,"Repair","Repair",game.repair_gate)
 	_next = _action(line,"Next","Next preparation",game.next_wave)
 	_restart = _action(line,"Restart","Restart run",func() -> void:
 		get_tree().reload_current_scene())
@@ -87,6 +89,10 @@ func _refresh() -> void:
 	_cancel.visible = quote != null
 	_next.visible = phase == Run.Phase.REPORT
 	_restart.visible = phase == Run.Phase.DEFEAT
+	_repair.visible = phase == Run.Phase.PREP and quote == null and _game.home_health() < 100
+	var repair := _game.repair_offer()
+	_repair.disabled = repair <= 0
+	_repair.text = "Repair +%d (%d)" % [repair,repair]
 	var current_tier := _game.tower_tier(_game.selected_pad())
 	var upgrade_price := _game.next_upgrade_price()
 	_role.visible = _build.visible and current_tier == 0
@@ -99,8 +105,10 @@ func _refresh() -> void:
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
 	elif phase == Run.Phase.REPORT:
-		_message.text = "Wave cleared: %d stopped, %d breached  •  +35 credits" % [_game.killed(),_game.breached()]
+		var report := _game.last_report()
+		_message.text = "%d stopped · %d breached · +%d earned\n%d spent · %d gate HP repaired" % [
+			report.stopped,report.breached,report.earned,report.spent,report.repaired]
 	elif phase == Run.Phase.DEFEAT:
-		_message.text = "Gate lost. No clear reward."
+		_message.text = "Gate lost. No clear reward. · %d spent" % _game.last_report().spent
 	else:
 		_message.text = "Tap a pad, choose a tower, then preview." if _game.selected_pad().is_empty() else _latest

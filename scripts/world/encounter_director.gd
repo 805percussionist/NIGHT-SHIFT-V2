@@ -70,6 +70,13 @@ func resolve(wave: int, id: int, breach_damage: int = 0) -> bool:
 func home_health() -> int:
 	return _home_hp
 
+
+func restore_gate(amount: int) -> bool:
+	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or amount <= 0 or _home_hp <= 0 or amount > 100-_home_hp:
+		return false
+	_home_hp += amount
+	return true
+
 func pending_count() -> int:
 	return _queue.pending_count()
 

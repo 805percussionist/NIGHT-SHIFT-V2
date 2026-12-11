@@ -34,3 +34,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [Crowd resource sharing](../preproduction/CROWD_RESOURCE_PROOF.md) is verified on 96 fallback actors. Android tooling is present; export and on-device measurements have not been done.
 
 - Defeat clears the pending and active roster without awarding credits. [Repeater upgrades](../preproduction/REPEATER_UPGRADE_PROOF.md) are now usable; all three C06 roles now share the verified upgrade system. APK work requires explicit owner approval after the final tests.
+
+- [Gate repair and spend/earn recap](../preproduction/GATE_REPAIR_LEDGER.md) are verified in the mounted game. C07 still needs last-good checkpoint protection under defeat/reload.

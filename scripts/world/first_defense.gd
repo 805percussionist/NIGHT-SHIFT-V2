@@ -47,6 +47,9 @@ var _enemies: Dictionary[int, Enemy] = {}
 var _towers: Dictionary[StringName, Tower] = {}
 var _killed := 0
 var _breached := 0
+var _wave_spent := 0
+var _wave_repaired := 0
+var _last_report: Dictionary = {}
 var _build_role: StringName = &"ballistic"
 
 func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D], pad_roots: Array[Node3D], camera: Camera3D) -> bool:
@@ -115,6 +118,29 @@ func maximum_progress() -> float:
 		greatest = maxf(greatest,enemy.follower.progress)
 	return greatest
 
+
+func repair_offer() -> int:
+	if run.phase != Run.Phase.PREP or run.simulation_paused or home_health() <= 0:
+		return 0
+	return mini(25,mini(100-home_health(),credits()))
+
+func repair_gate() -> bool:
+	var points := repair_offer()
+	if points <= 0 or not _placement.debit_preparation_service(points):
+		return false
+	# Both checks use the same PREP state, with no callbacks before health is restored.
+	if not _director.restore_gate(points):
+		push_error("Gate repair transaction invariant failed.")
+		return false
+	_wave_spent += points
+	_wave_repaired += points
+	feedback.emit("Gate repaired +%d" % points)
+	changed.emit()
+	return true
+
+func last_report() -> Dictionary:
+	return _last_report.duplicate()
+
 func build_role() -> StringName:
 	return _build_role
 
@@ -154,7 +180,8 @@ func deploy() -> bool:
 	changed.emit()
 	return true
 
-func _mount_tower(pad: StringName, role: StringName, _price: int) -> void:
+func _mount_tower(pad: StringName, role: StringName, price: int) -> void:
+	_wave_spent += price
 	var tower := Tower.new()
 	var visual := Slot.new()
 	add_child(visual)
@@ -188,7 +215,8 @@ func _mount_tower(pad: StringName, role: StringName, _price: int) -> void:
 	changed.emit()
 
 
-func _upgrade_tower(pad: StringName, tier: int, _price: int) -> void:
+func _upgrade_tower(pad: StringName, tier: int, price: int) -> void:
+	_wave_spent += price
 	var tower := _towers[pad]
 	var replacement := TierVisual.new().make_preview(tier)
 	tower.appearance.hide()
@@ -285,10 +313,15 @@ func _remove(actor: Enemy) -> void:
 	actor.follower.queue_free()
 
 func _phase_changed(_before: int, after: int) -> void:
-	if after == Run.Phase.REPORT:
-		_placement.award_clear(run.wave,WAVE_REWARD)
-		feedback.emit("Wave cleared  +%d credits" % WAVE_REWARD)
+	if after == Run.Phase.PREP:
+		_wave_spent = 0
+		_wave_repaired = 0
+	elif after == Run.Phase.REPORT:
+		var earned := WAVE_REWARD if _placement.award_clear(run.wave,WAVE_REWARD) else 0
+		_record_report(earned)
+		feedback.emit("Wave cleared  +%d credits" % earned)
 	elif after == Run.Phase.DEFEAT:
+		_record_report(0)
 		feedback.emit("The gate fell")
 		for actor in _enemies.values():
 			_remove(actor)
@@ -296,3 +329,8 @@ func _phase_changed(_before: int, after: int) -> void:
 		for tower in _towers.values():
 			tower.flash.hide()
 	changed.emit()
+
+
+func _record_report(earned: int) -> void:
+	_last_report = {"wave":run.wave, "earned":earned, "spent":_wave_spent,
+		"repaired":_wave_repaired, "stopped":_killed, "breached":_breached, "gate":home_health()}

@@ -168,3 +168,10 @@ func award_clear(wave: int, reward: int) -> bool:
 	_last_clear_reward = wave
 	_credits += reward
 	return true
+
+
+func debit_preparation_service(cost: int) -> bool:
+	if not _may_build() or cost <= 0 or cost > _credits:
+		return false
+	_credits -= cost
+	return true
