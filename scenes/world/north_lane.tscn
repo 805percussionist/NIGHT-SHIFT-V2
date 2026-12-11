@@ -1,4 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ingress_marker.gd" id="1_ingress"]
 
 [sub_resource type="StandardMaterial3D" id="Road"]
 albedo_color = Color(0.44, 0.35, 0.25, 1)
@@ -49,3 +51,6 @@ mesh = SubResource("PadMesh")
 [node name="NorthEastRear" type="MeshInstance3D" parent="Pads"]
 position = Vector3(4.4, 0.10, -10)
 mesh = SubResource("PadMesh")
+
+[node name="Ingress" type="Node3D" parent="NorthRoute"]
+script = ExtResource("1_ingress")
