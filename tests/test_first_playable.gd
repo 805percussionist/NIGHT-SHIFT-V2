@@ -43,7 +43,7 @@ func _verify() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(args[0])==OK,"capture failed")
-	check(finish(run) == Run.Phase.REPORT and battle.killed() >= 6 and battle.inbound_count() == 0 and battle.active_count() == 0,"wave one never reached recap")
+	check(finish(run) == Run.Phase.REPORT and battle.killed() >= 6 and battle.killed()+battle.breached() == 8 and battle.inbound_count() == 0 and battle.active_count() == 0,"wave one never reached recap")
 	var after: int = battle.credits()
 	check(after > 30 and controls.get_node("Bar/Row/Actions/Next").visible,"report or reward missing")
 	for _i in range(50):

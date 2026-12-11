@@ -2,9 +2,12 @@ extends Node3D
 ## Use the native battlefield geometry to frame startup, not authored fixture points.
 const Tactical := preload("res://scripts/camera/tactical_camera.gd")
 const Run := preload("res://scripts/run_controller.gd")
+const Targeting := preload("res://scripts/world/tower_targeting.gd")
 var _opening_landmarks: PackedVector3Array
 
 func _ready() -> void:
+	for id in [&"ProtectedHome",&"GateLeft",&"GateRight",&"WestScreen",&"EastScreen"]:
+		Targeting.mount_blocker($RyokanObjective.get_node(NodePath(id)))
 	var camera := $BootstrapCamera as Tactical
 	var landmarks := PackedVector3Array()
 	var route := $NorthLane/NorthRoute as Path3D

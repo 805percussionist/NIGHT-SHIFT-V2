@@ -4,6 +4,7 @@ const Run := preload("res://scripts/run_controller.gd")
 const Placement := preload("res://scripts/placement_transaction.gd")
 const Director := preload("res://scripts/world/encounter_director.gd")
 const Slot := preload("res://scripts/visual_slot.gd")
+const Targeting := preload("res://scripts/world/tower_targeting.gd")
 const TierVisual := preload("res://scripts/tower_tier_visual.gd")
 const Hud := preload("res://scripts/hud_port.gd")
 const Horde := preload("res://scripts/world/horde_rules.gd")
@@ -225,14 +226,16 @@ func _tick(_seed: int, tick: int) -> void:
 
 func _target(at: Vector3, radius: float) -> Enemy:
 	var best: Enemy
-	for actor in _enemies.values():
-		var pos: Vector3 = actor.follower.global_position
-		if Vector2(at.x-pos.x,at.z-pos.z).length_squared() > radius*radius:
+	var best_distance := INF
+	var space := get_world_3d().direct_space_state
+	for actor: Enemy in _enemies.values():
+		var remaining := actor.route_length - actor.follower.progress
+		if best != null and not Targeting.prefers(remaining,actor.id,best_distance,best.id):
 			continue
-		var remaining: float = actor.route_length - actor.follower.progress
-		var best_remaining: float = INF if best == null else best.route_length - best.follower.progress
-		if best == null or remaining < best_remaining or (is_equal_approx(remaining,best_remaining) and actor.id < best.id):
-			best = actor
+		if not Targeting.reachable(space,at,actor.follower.global_position,radius):
+			continue
+		best = actor
+		best_distance = remaining
 	return best
 
 func _remove(actor: Enemy) -> void:
