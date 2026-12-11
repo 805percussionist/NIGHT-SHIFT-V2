@@ -55,6 +55,10 @@ Use the older games as references, not as replacement projects. The status below
 
 This index does not mark roadmap packets complete, add content to the current APK, change the active checkpoint, or count toward player-visible game changes.
 
+## Backend and backups
+
+[Backend and recovery](docs/production/BACKEND_AND_RECOVERY.md) defines the order: protect local saves, verify portable backups, then add optional account sync when needed. Offline play remains the baseline.
+
 ## Rules for every handoff
 
 Return the packet ID, exact base/result revision, changed paths, command and result, what remains untested, and who owns the next check. A done packet has durable evidence, not just a claim. Preserve prior decisions when they still apply. Put unrelated ideas in a later backlog. No new charges, no silent engine swap, no wholesale import of either older game; small, owner-authorized ports must document origin and pass native V2 tests, and no unapproved public release or upload. Distinguish local authored scope from artifact, signature, Android installation, and actual play.
