@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "coordinate_space": "normalized_2d",
+  "setting": "fictional Japanese mountain village",
+  "regions": [
+    {
+      "id": "cedar_pass",
+      "bounds": [
+        0.15,
+        0,
+        0.7,
+        0.48
+      ],
+      "role": "battlefield",
+      "features": [
+        "switchback road",
+        "stone retaining walls",
+        "turret pads",
+        "infected entry"
+      ]
+    },
+    {
+      "id": "ryokan",
+      "bounds": [
+        0.29,
+        0.48,
+        0.42,
+        0.19
+      ],
+      "role": "headquarters"
+    },
+    {
+      "id": "shotengai",
+      "bounds": [
+        0.05,
+        0.69,
+        0.9,
+        0.13
+      ],
+      "role": "commerce"
+    },
+    {
+      "id": "residential",
+      "bounds": [
+        0.05,
+        0.83,
+        0.55,
+        0.16
+      ],
+      "role": "housing"
+    },
+    {
+      "id": "workshops",
+      "bounds": [
+        0.62,
+        0.83,
+        0.33,
+        0.16
+      ],
+      "role": "engineering"
+    }
+  ],
+  "solar": {
+    "east": "right",
+    "west": "left"
+  },
+  "combat": {
+    "day": true,
+    "night": true
+  },
+  "construction": {
+    "preferred_phase": "day"
+  },
+  "status": "provisional layout; scene integration and validation pending"
+}
