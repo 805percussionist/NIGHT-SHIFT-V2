@@ -12,6 +12,7 @@ const Hud := preload("res://scripts/hud_port.gd")
 const Horde := preload("res://scripts/world/horde_rules.gd")
 const Roles := preload("res://scripts/world/tower_roles.gd")
 const FiringHead := preload("res://scripts/world/turret_firing_head.gd")
+const WalkerSkin := preload("res://scripts/world/walker_skin.gd")
 const TOWER_RANGE := 9.0
 const FIRE_TICKS := 10
 const WAVE_REWARD := 35
@@ -22,6 +23,7 @@ signal feedback(text: String)
 
 class Enemy:
 	var follower: PathFollow3D
+	var skin: Node3D
 	var hp: int
 	var speed: float
 	var breach: int
@@ -50,6 +52,7 @@ var _routes: Dictionary[StringName,Path3D] = {}
 var _pads: Dictionary[StringName, MeshInstance3D] = {}
 var _enemies: Dictionary[int, Enemy] = {}
 var _towers: Dictionary[StringName, Tower] = {}
+var _detailed_walkers := 0
 var _killed := 0
 var _breached := 0
 var _wave_spent := 0
@@ -286,10 +289,15 @@ func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vect
 	_routes[lane].add_child(follower)
 	follower.h_offset = Horde.lateral_offset(wave,id)
 	enemy.follower = follower
-	var shape := Slot.new()
-	follower.add_child(shape)
-	shape.scale = profile.scale
-	shape.update_mesh(role,Slot.Kind.INFECTED,null,false)
+	if role == &"walker" and _detailed_walkers < WalkerSkin.MAX_ACTIVE:
+		enemy.skin = WalkerSkin.mount(follower,id)
+	if enemy.skin != null:
+		_detailed_walkers += 1
+	else:
+		var shape := Slot.new()
+		follower.add_child(shape)
+		shape.scale = profile.scale
+		shape.update_mesh(role,Slot.Kind.INFECTED,null,false)
 	_enemies[id] = enemy
 
 func _tick(_seed: int, tick: int) -> void:
@@ -313,6 +321,8 @@ func _tick(_seed: int, tick: int) -> void:
 	for enemy in _enemies.values():
 		var pace: float = 0.62 if enemy.slow_ticks > 0 else 1.0
 		enemy.follower.progress += enemy.speed * pace * Run.STEP_SECONDS
+		if is_instance_valid(enemy.skin):
+			WalkerSkin.update_heading(enemy.follower,enemy.skin,pace)
 		enemy.slow_ticks = maxi(0,enemy.slow_ticks-1)
 		if enemy.follower.progress_ratio >= 0.99999 and _director.resolve(enemy.wave,enemy.id,enemy.breach):
 			_breached += 1
@@ -337,7 +347,10 @@ func _target(at: Vector3, radius: float) -> Enemy:
 	return best
 
 func _remove(actor: Enemy) -> void:
-	_enemies.erase(actor.id)
+	if not _enemies.erase(actor.id):
+		return
+	if is_instance_valid(actor.skin):
+		_detailed_walkers = maxi(0,_detailed_walkers-1)
 	actor.follower.hide()
 	actor.follower.queue_free()
 
