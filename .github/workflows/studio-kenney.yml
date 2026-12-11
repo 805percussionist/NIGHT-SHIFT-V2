@@ -1,0 +1,38 @@
+name: Studio Kenney library
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/studio-kenney.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: git clone --depth 1 https://github.com/Hidencod/tge-assets.git source
+      - run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, json, shutil
+          src=pathlib.Path('source'); dst=pathlib.Path('studio-kenney'); dst.mkdir()
+          seen=set(); manifest=[]
+          for p in sorted((src/'packs').rglob('*.glb')):
+              b=p.read_bytes()
+              if b[:4]!=b'glTF': continue
+              h=hashlib.sha256(b).hexdigest()
+              if h in seen: continue
+              seen.add(h)
+              rel=p.relative_to(src); out=dst/rel; out.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(p,out)
+              manifest.append(dict(path=str(rel),sha256=h,bytes=len(b),license='CC0-1.0',source='https://github.com/Hidencod/tge-assets',creator='Kenney'))
+          for name in ['LICENSE','README.md','catalog.json']:
+              shutil.copyfile(src/name,dst/name)
+          (dst/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          print('Unique GLB models:',len(manifest))
+          assert manifest
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-kenney-cc0
+          path: studio-kenney/
+          retention-days: 7
