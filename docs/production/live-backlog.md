@@ -43,3 +43,5 @@ No new systems or scope expansion. Finish approved existing systems only. Priori
 - defense zone c5f69cd; terrain 4866489; asset registry 9ece46b; civilian schedule 7114251; siege transition 10f9e95. Source commits only, not runtime verified.
 - Legacy dawn 14/27/52 seconds; fixed 12-second sunset interpolation superseded by authoritative clock fast-forward. New Wave can launch additional waves during active combat; no old 50-wave cap. Recovery only after all active and queued waves resolve.
 - Preserve other game repositories. Update status only on evidence; never count registry entries as imported assets.
+
+- Environmental batch evidence: riverbank and cascade geometry d756121; terrain materials 86c10d9; camera d48b26d; mountain relief 50a7444; lighting 969f5d7; refuge buildings a1faa11; courtyard 038195c; understory 3e6c05a; gate 415eb35; gardens d8b1d41; approved material integration 0b5833a. W06–W09, W18 and U01 remain partial pending actual renders, asset imports and runtime checks. No gate advanced.
