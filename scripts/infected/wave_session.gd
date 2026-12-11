@@ -9,7 +9,7 @@ var breaches: int = 0
 var running: bool = false
 
 func begin(count: int, fraction: float, seed_value: int) -> bool:
-	if running:
+	if running or count <= 0:
 		return false
 	horde.agents.clear()
 	horde.rng.seed = seed_value
