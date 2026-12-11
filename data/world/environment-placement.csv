@@ -1,0 +1,17 @@
+asset,zone,unlock_group,development_visible,status
+kyoto-machiya-townhouse.glb,residential,housing,true,pending_binary_import
+japanese-suburban-house.glb,residential,housing,true,pending_binary_import
+japanese-ramen-shop.glb,commercial,commerce,true,pending_binary_import
+ramen-shop-interior.glb,commercial,commerce,true,pending_binary_import
+japanese-tea-house.glb,traditional,culture,true,pending_binary_import
+japanese-zen-garden.glb,traditional,gardens,true,pending_binary_import
+japanese-onsen-hot-spring.glb,traditional,onsen,true,pending_binary_import
+japanese-school-building.glb,outskirts,school,true,pending_binary_import
+1970s-japanese-coupe.glb,streets,transport,true,pending_binary_import
+japanese-maple-tree.glb,gardens,landscaping,true,pending_binary_import
+pink-cherry-blossom-tree.glb,gardens,landscaping,true,pending_binary_import
+bonsai-tree.glb,gardens,landscaping,true,pending_binary_import
+bonsai-tree-in-pot.glb,gardens,landscaping,true,pending_binary_import
+cherry-blossom-bonsai.glb,gardens,landscaping,true,pending_binary_import
+antique-katana.glb,interior,decor,true,pending_binary_import
+katana-stand.glb,interior,decor,true,pending_binary_import
