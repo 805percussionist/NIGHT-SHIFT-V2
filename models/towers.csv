@@ -1,0 +1,4 @@
+id,damage_hp,interval_s,range_m,price_cr,accuracy
+repeater,12,0.5,15,60,0.9
+precision,45,2,24,85,0.95
+mortar,30,2.5,20,90,0.8
