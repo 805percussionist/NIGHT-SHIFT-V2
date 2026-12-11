@@ -77,6 +77,9 @@ func bind(kind: StringName) -> void:
 	_pulse.material_override = glow
 	set_tier(1)
 
+func view_anchor() -> Node3D:
+	return _pivot
+
 func set_tier(value: int) -> void:
 	_tier = clampi(value,1,3)
 	position.y = [1.24,1.53,1.89][_tier-1]

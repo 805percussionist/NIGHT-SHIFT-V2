@@ -55,6 +55,18 @@ position = Vector3(32, 14, 12)
 [node name="Target" type="Marker3D" parent="Shots/Sunset"]
 position = Vector3(-35, 10, 22)
 
+[node name="Camp" type="Node3D" parent="Shots"]
+[node name="Eye" type="Marker3D" parent="Shots/Camp"]
+position = Vector3(14.2, 4.0, 7.8)
+[node name="Target" type="Marker3D" parent="Shots/Camp"]
+position = Vector3(8.25, 1.1, 2.6)
+
+[node name="Bridgekeeper" type="Node3D" parent="Shots"]
+[node name="Eye" type="Marker3D" parent="Shots/Bridgekeeper"]
+position = Vector3(-10.3, 5.6, 10.6)
+[node name="Target" type="Marker3D" parent="Shots/Bridgekeeper"]
+position = Vector3(-16.3, 1.2, 9.6)
+
 [node name="Controls" type="CanvasLayer" parent="."]
 layer = 20
 
@@ -73,6 +85,11 @@ theme_override_constants/separation = 8
 [node name="Mode" type="Button" parent="Controls/Row"]
 custom_minimum_size = Vector2(132, 48)
 text = "Cinema"
+
+[node name="TowerView" type="Button" parent="Controls/Row"]
+visible = false
+custom_minimum_size = Vector2(132, 48)
+text = "Tower view"
 
 [node name="NextAngle" type="Button" parent="Controls/Row"]
 visible = false

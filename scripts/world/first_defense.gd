@@ -115,6 +115,13 @@ func pick_pad(pixel: Vector2) -> bool:
 func selected_pad() -> StringName: return _placement.selected_pad
 func credits() -> int: return _placement.credits
 func tower_count() -> int: return _towers.size()
+
+func tower_view_anchors() -> Array[Node3D]:
+	var anchors: Array[Node3D] = []
+	for tower in _towers.values():
+		if is_instance_valid(tower.firing_head):
+			anchors.append(tower.firing_head.view_anchor())
+	return anchors
 func tower_tier(pad: StringName) -> int: return _placement.tier_at(pad)
 func next_upgrade_price() -> int: return _placement.next_upgrade_price(selected_pad())
 func killed() -> int: return _killed
