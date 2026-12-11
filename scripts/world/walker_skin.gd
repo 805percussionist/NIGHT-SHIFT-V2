@@ -1,13 +1,18 @@
 extends RefCounted
 ## Presentation layer, with no responsibility for combat state or movement.
 const SKIN := preload("res://assets/characters/infected/zombie-woman.glb")
+const HOLLOW := preload("res://assets/characters/infected/hollow-walker.glb")
 const MAX_ACTIVE := 8
 const CONTACT := preload("res://scripts/world/walker_contact.gdshader")
 static var _contact_mesh: PlaneMesh
 static var _contact_material: ShaderMaterial
 
-static func mount(follower: PathFollow3D, visual_id: int) -> Node3D:
-	var rig := SKIN.instantiate() as Node3D
+static func mount(follower: PathFollow3D, visual_id: int, try_hollow: bool = false) -> Node3D:
+	var rig := _mount_skin(follower, visual_id, HOLLOW, true) if try_hollow else null
+	return rig if rig != null else _mount_skin(follower, visual_id, SKIN, false)
+
+static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScene, hollow: bool) -> Node3D:
+	var rig := skin.instantiate() as Node3D
 	if rig == null:
 		return null
 	rig.name = "WalkerRig"
@@ -36,6 +41,7 @@ static func mount(follower: PathFollow3D, visual_id: int) -> Node3D:
 	player.play(&"Walk")
 	player.seek(float(visual_id%7)/7.0*player.get_animation(&"Walk").length,true)
 	rig.set_meta(&"walk_player",player)
+	rig.set_meta(&"hollow_pilot",hollow)
 	_mount_contact(follower)
 	update_heading(follower,rig,1.0)
 	return rig
@@ -48,7 +54,7 @@ static func update_heading(follower: PathFollow3D, rig: Node3D, speed: float) ->
 		# Imported figure faces +Z; rotate only its visual root toward the path.
 		rig.rotation.y = atan2(ahead.x,ahead.z)
 	var player := rig.get_meta(&"walk_player") as AnimationPlayer
-	player.speed_scale = speed
+	player.speed_scale = speed * (1.45 if rig.get_meta(&"hollow_pilot",false) else 1.0)
 
 static func _mount_contact(follower: PathFollow3D) -> void:
 	if _contact_mesh == null:

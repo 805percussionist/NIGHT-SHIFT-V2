@@ -296,7 +296,7 @@ func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vect
 	follower.h_offset = Horde.lateral_offset(wave,id)
 	enemy.follower = follower
 	if role == &"walker" and _detailed_walkers < WalkerSkin.MAX_ACTIVE:
-		enemy.skin = WalkerSkin.mount(follower,id)
+		enemy.skin = WalkerSkin.mount(follower,id,wave == 1 and id == 1)
 	if enemy.skin != null:
 		_detailed_walkers += 1
 	else:
