@@ -1,0 +1,27 @@
+extends RefCounted
+# Pure audio envelope model; output is linear gain, independent of playback.
+static func fade(t: float, start: float, finish: float) -> float:
+	return smoothstep(start,finish,t)
+static func dawn(t: float) -> Dictionary:
+	return {
+		"music": lerpf(0.016,0.447,fade(t,0,52)),
+		"night_drone": 1.0-fade(t,0,18),
+		"cold_wind": 1.0-fade(t,3,33),
+		"stream": 0.4*fade(t,16,35),
+		"birds": 0.56*fade(t,27,52),
+		"leaves": 0.3*fade(t,20,42),
+		"village": 0.35*fade(t,35,52)
+	}
+static func dusk(t: float) -> Dictionary:
+	# Normalized 0..1 sunset progress; retain continuity with daytime mix.
+	return {
+		"music": 0.447*(1.0-fade(t,0.0,0.55)),
+		"birds": 0.56*(1.0-fade(t,0.08,0.48)),
+		"village": 0.35*(1.0-fade(t,0.15,0.75)),
+		"stream": lerpf(0.4,0.12,fade(t,0.2,0.9)),
+		"leaves": lerpf(0.3,0.12,fade(t,0.1,0.8)),
+		"cold_wind": fade(t,0.3,0.95),
+		"night_drone": fade(t,0.45,1.0),
+		"insects": 0.3*fade(t,0.25,0.8),
+		"distant_infected": 0.35*fade(t,0.65,1.0)
+	}
