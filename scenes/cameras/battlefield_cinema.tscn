@@ -27,6 +27,14 @@ position = Vector3(11.5, 5.8, -11.0)
 [node name="Target" type="Marker3D" parent="Shots/Ryokan"]
 position = Vector3(0, 1.3, 0.8)
 
+[node name="Riverside" type="Node3D" parent="Shots"]
+
+[node name="Eye" type="Marker3D" parent="Shots/Riverside"]
+position = Vector3(-8, 8, 5.5)
+
+[node name="Target" type="Marker3D" parent="Shots/Riverside"]
+position = Vector3(-13, 0.4, 13.4)
+
 [node name="Controls" type="CanvasLayer" parent="."]
 layer = 20
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -45,6 +45,8 @@
 [ext_resource type="Script" path="res://scripts/world/opening_road_finish.gd" id="25_road_finish"]
 
 [ext_resource type="Material" path="res://assets/materials/valley_surface.tres" id="26_ground"]
+
+[ext_resource type="Script" path="res://scripts/world/riverside_crossing.gd" id="27_crossing"]
 
 [sub_resource type="PlaneMesh" id="ExpansionPlane"]
 material = ExtResource("26_ground")
@@ -97,6 +99,11 @@ mesh = SubResource("ExpansionPlane")
 
 [node name="RiverDressing" type="Node3D" parent="."]
 script = ExtResource("23_river")
+
+[node name="RiversideCrossing" type="Node3D" parent="."]
+position = Vector3(-12.7, 0, 13.55)
+rotation_degrees = Vector3(0, 7, 0)
+script = ExtResource("27_crossing")
 
 [node name="RiversideGrove" type="Node3D" parent="."]
 script = ExtResource("24_grove")

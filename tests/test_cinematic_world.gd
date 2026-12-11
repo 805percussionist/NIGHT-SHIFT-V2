@@ -46,6 +46,19 @@ func _run() -> void:
 		return
 	if not args.is_empty():
 		await capture(args[0]+"-ryokan.png")
+	var ryokan := shot.global_transform
+	if next.text != "View Riverside":
+		printerr("Riverside camera is not exposed in the existing controls.")
+		quit(1)
+		return
+	next.pressed.emit()
+	var bridge := opening.get_node("RiversideCrossing") as Node3D
+	if shot.global_transform.is_equal_approx(ryokan) or not shot.is_position_in_frustum(bridge.global_position+Vector3.UP*0.6):
+		printerr("Riverside angle does not clearly frame the bridge.")
+		quit(1)
+		return
+	if not args.is_empty():
+		await capture(args[0]+"-riverside.png")
 	back.pressed.emit()
 	if root.get_camera_3d() != tact or not tact.global_transform.is_equal_approx(saved) or not is_equal_approx(tact.size,zoom) or back.visible:
 		printerr("return lost tactical framing")
@@ -55,7 +68,7 @@ func _run() -> void:
 		printerr("camera changed build state")
 		quit(1)
 		return
-	print("W05 PASS: real perspective camera, distinct approach and ryokan shots, visible return, no mutation of tactical framing or build state.")
+	print("W05 PASS: real perspective camera, distinct approach, ryokan and riverside shots, visible return, no mutation of tactical framing or build state.")
 	quit()
 
 func capture(at: String) -> void:
