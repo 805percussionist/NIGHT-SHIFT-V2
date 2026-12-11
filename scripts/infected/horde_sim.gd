@@ -1,4 +1,5 @@
 extends RefCounted
+const MotionProfile = preload("res://scripts/infected/infected_motion_profile.gd")
 const Agent = preload("res://scripts/infected/infected_sim_agent.gd")
 const Density = preload("res://scripts/infected/crowd_density.gd")
 var agents: Dictionary = {}
@@ -8,7 +9,7 @@ var max_agents: int = 512
 var rng := RandomNumberGenerator.new()
 
 func spawn(profile: Resource) -> int:
-	if not profile is preload("res://scripts/infected/infected_motion_profile.gd") or agents.size() >= max_agents:
+	if not (profile is MotionProfile) or agents.size() >= max_agents:
 		return -1
 	var id := next_id
 	next_id += 1
