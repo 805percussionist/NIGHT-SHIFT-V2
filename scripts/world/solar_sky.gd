@@ -201,6 +201,10 @@ func apply_hour(value: float) -> void:
 		sun.shadow_enabled = elevation > 0.04
 	hour_changed.emit(hour)
 
+# Public continuous wind channel for weather-reactive environment details.
+func wind_strength() -> float:
+	return _sample_weather([0.45,0.38,0.60,0.95,0.88])
+
 func _sample_weather(values: Array) -> float:
 	var lo := clampi(floori(_weather_blend),0,values.size()-1)
 	var hi := mini(lo+1, values.size()-1)

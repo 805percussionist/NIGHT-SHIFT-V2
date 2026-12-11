@@ -52,6 +52,7 @@ func _ready() -> void:
 		push_error("First defense loop could not bind.")
 	$SettlementGrowth.bind($RunController,$CampDressing)
 	$SettlementGrowth.changed.connect(_sync_neighborhood)
+	$SettlementGrowth.project_built.connect($SurvivorCampDetails.on_project_built)
 	_sync_neighborhood()
 	$VillagePanel.bind($SettlementGrowth,$RunController)
 	$BattlefieldCinema.preview_changed.connect($VillagePanel.set_cinematic)
@@ -112,7 +113,8 @@ func _mount_pad_inlays(roots: Array[Node3D]) -> void:
 
 
 func _sync_neighborhood() -> void:
-	$VillageLandmarks.show_progress($SettlementGrowth.state.owns("shack"))
+	$VillageLandmarks.show_progress($SettlementGrowth.state.owns("shack"),$SettlementGrowth.state.owns("stoop"))
+	$SurvivorCampDetails.sync($SettlementGrowth.state)
 	$VillageOutskirts.visible = $VillageLandmarks.previews_all()
 
 func _mount_selection_halo() -> void:

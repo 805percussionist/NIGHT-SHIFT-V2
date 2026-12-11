@@ -20,13 +20,15 @@ const Paving := preload("res://assets/materials/road_paving.tres")
 var footprints: Array[Rect2] = []
 var _preview_all := false
 
-func show_progress(shack_owned: bool) -> void:
+func show_progress(shack_owned: bool, stoop_owned: bool = false) -> void:
 	for model: Node3D in get_children():
 		match model.name:
 			&"JapaneseMaple", &"Sakura":
 				model.show()
 			&"Residence":
 				model.visible = _preview_all or shack_owned
+			&"PottedBonsai", &"FloweringBonsai", &"GardenBonsai":
+				model.visible = _preview_all or stoop_owned
 			_:
 				model.visible = _preview_all
 

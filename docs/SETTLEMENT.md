@@ -1,2 +1,6 @@
 # Settlement design draft
 Persistent restoration independent of expedition defeat. Catalog slots: vegetation, paths, exterior lighting, roof finishes, houses, gardens, interiors. Each item has stable ID, footprint, cost, prerequisite and visual preview. Cosmetic placement cannot obstruct required combat routes. Strategic unlocks are earned through play. Test persistence, undo, collision and accessibility.
+
+## Survivor camp production refinement (2026-12-11)
+
+Reference-led native village dressing begins with essential day-one water supplies, then reveals a rainwater shelter, drying rack and licensed potted plants, weathered storehouse details and a staffed-looking bridgekeeper shelter as the existing projects are purchased. Maintain the visual narrative of salvaged materials and humble human occupation; upgrade details rather than spawning a completed town. Curved clay roof courses, textured timber, restrained original inked fabric, dusk lantern fade and small construction-dust feedback are integrated. The effect does not replay on load or change gameplay currency. Preserve river, lanes, pads, save format and existing settlement milestones. [Implementation and evidence](preproduction/SURVIVOR_CAMP_DETAILS_PROOF.md). Final live visual and Android proof remain open.

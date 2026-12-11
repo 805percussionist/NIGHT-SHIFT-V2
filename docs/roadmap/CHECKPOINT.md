@@ -48,3 +48,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [Wave-prep forecast and per-front counts](../preproduction/WAVE_PREP_PROOF.md) now agree with the deployed roster; compact Godot viewport and live spawn tests passed. This does not replace the final HUD and device-review gates.
 
 - [Mountain horizon and minute-long atmospheric transitions](../preproduction/VALLEY_SKY_TRANSITION_PROOF.md) extend the native scene and V02 contract. W10 remains the next art-proof packet: capture and review the actual mountain/forest/river views in both lighting states, with readable lanes and device performance. The headless checks do not close the visual or Android gate.
+
+- [Survivor camp details](../preproduction/SURVIVOR_CAMP_DETAILS_PROOF.md): five native, stage-gated parcels, registered bonsai unlocks, weather-reactive cloth and lighting, construction dust; structural/regression and offline geometry review passed. Live rendered scene, target-engine compatibility and Android proof still needed before closing W10/V02/P08.

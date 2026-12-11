@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -47,6 +47,8 @@
 [ext_resource type="Material" path="res://assets/materials/valley_surface.tres" id="26_ground"]
 
 [ext_resource type="Script" path="res://scripts/world/riverside_crossing.gd" id="27_crossing"]
+
+[ext_resource type="Script" path="res://scripts/world/survivor_camp_details.gd" id="28_survivor_details"]
 
 [sub_resource type="PlaneMesh" id="ExpansionPlane"]
 material = ExtResource("26_ground")
@@ -119,6 +121,9 @@ script = ExtResource("20_ryokan")
 
 [node name="CampDressing" type="Node3D" parent="."]
 script = ExtResource("3_camp")
+
+[node name="SurvivorCampDetails" type="Node3D" parent="."]
+script = ExtResource("28_survivor_details")
 
 [node name="BattlefieldTouch" type="Node" parent="."]
 script = ExtResource("6_touch")

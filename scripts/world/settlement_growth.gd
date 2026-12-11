@@ -6,6 +6,7 @@ const Timber := preload("res://assets/materials/timber.tres")
 const Paving := preload("res://assets/materials/paving.tres")
 const SAVE_PATH := "user://night_shift_v2_settlement_v1.json"
 signal changed
+signal project_built(id: String)
 var state := State.new()
 var _run: Run
 var _camp: Node3D
@@ -33,6 +34,7 @@ func build(id: String) -> bool:
 	if not can_build(id) or not state.build(id):
 		return false
 	_sync_world()
+	project_built.emit(id)
 	return true
 
 func _on_phase(_before: int, after: int) -> void:
