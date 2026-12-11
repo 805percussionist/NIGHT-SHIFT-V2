@@ -1,0 +1,24 @@
+{
+  "build_plan": {
+    "variant": "Internal Android test APK, Q07 only after Q06 and approval",
+    "engine": "Godot 4.5.1",
+    "orientation": "Landscape, offline single-player",
+    "renderer": "GL Compatibility",
+    "abi": "arm64-v8a proposed for internal proof; verify manifest and package",
+    "base_viewport": "1280x720 logical; verify 16:9 and at least one wider or cutout display",
+    "test_window": "Cold launch, one representative wave loop, one save/resume, then 10 minutes of representative combat"
+  },
+  "actions": {
+    "cold_launch": "Clean install the verified internal APK; cold launch with airplane mode on.",
+    "preview_purchase": "Preview and cancel a turret purchase; confirm once and verify one charge.",
+    "complete_wave": "Clear a wave, inspect recap, start the next wave and verify the objective stays visible.",
+    "pause_resume": "Background and restore during preparation and combat; check audio focus and input state.",
+    "save_reload": "Quit after a known checkpoint; relaunch offline and compare wave, credits, and objective.",
+    "sustain_combat": "Run ten representative minutes; sample frame timings and thermal behavior with a repeatable scenario."
+  },
+  "devices": [
+    {"tier":"low","target":"Oldest supported physical Android handset we can obtain, capped 30 fps target","status":"untested","model":null,"os_build":null,"build_sha":null,"run_date":null,"actions":[],"result":null,"measurements":null},
+    {"tier":"mid","target":"Typical Android handset with a tall screen, stable 30 fps target","status":"untested","model":null,"os_build":null,"build_sha":null,"run_date":null,"actions":[],"result":null,"measurements":null},
+    {"tier":"high","target":"Recent Android handset with a wide/cutout landscape screen, 60 fps stretch target","status":"untested","model":null,"os_build":null,"build_sha":null,"run_date":null,"actions":[],"result":null,"measurements":null}
+  ]
+}
