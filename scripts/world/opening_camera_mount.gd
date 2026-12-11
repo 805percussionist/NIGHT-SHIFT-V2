@@ -18,6 +18,8 @@ func _ready() -> void:
 	camera.make_current()
 	if not $BattlefieldTouch.bind(camera):
 		push_error("Opening camera touch controls could not bind.")
+	if not $BattlefieldCinema.install(camera, $BattlefieldTouch):
+		push_error("Opening cinematic controls could not bind.")
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()
