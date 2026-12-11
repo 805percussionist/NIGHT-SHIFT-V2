@@ -88,8 +88,11 @@ func _block(at: Vector3,size: Vector3,material: Material) -> void:
 
 func _set_hour(value: float) -> void:
 	var elevation := sin((value-6.0)*TAU/24.0)
-	var dusk := 1.0-smoothstep(-0.04,0.33,elevation)
+	var dusk := float(sky.night_feature_weight) if sky.is_transitioning() else 1.0-smoothstep(-0.04,0.33,elevation)
 	_panes.emission_energy_multiplier = lerpf(0.08,0.86,dusk)
 	for lamp in _lamps:
-		lamp.light_energy = 1.85*dusk
+		# Dead-Shift main.gd lantern harmonics, gated by the V2 solar elevation.
+		var t := float(sky.visual_elapsed)
+		var flicker := (1.15 + 0.12*sin(t*7.0+lamp.position.x) + 0.06*sin(t*19.0))/1.15
+		lamp.light_energy = 1.85*dusk*flicker
 		lamp.visible = dusk > 0.01

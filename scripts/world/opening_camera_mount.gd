@@ -8,6 +8,7 @@ var _selected_halo: MeshInstance3D
 var _selected_halo_material: StandardMaterial3D
 
 func _ready() -> void:
+	$SolarSky.bind_run($RunController)
 	for id in [&"ProtectedHome",&"GateLeft",&"GateRight",&"WestScreen",&"EastScreen"]:
 		Targeting.mount_blocker($RyokanObjective.get_node(NodePath(id)))
 	var camera := $BootstrapCamera as Tactical

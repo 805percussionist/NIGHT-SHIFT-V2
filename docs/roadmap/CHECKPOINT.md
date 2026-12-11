@@ -46,3 +46,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [Two ten-wave builds](../preproduction/TEN_WAVE_VILLAGE_BALANCE.md) clear with the new village milestones; the expanded fronts now begin with north pressure and shorter gaps. Full balance acceptance is still open.
 
 - [Wave-prep forecast and per-front counts](../preproduction/WAVE_PREP_PROOF.md) now agree with the deployed roster; compact Godot viewport and live spawn tests passed. This does not replace the final HUD and device-review gates.
+
+- [Mountain horizon and minute-long atmospheric transitions](../preproduction/VALLEY_SKY_TRANSITION_PROOF.md) extend the native scene and V02 contract. W10 remains the next art-proof packet: capture and review the actual mountain/forest/river views in both lighting states, with readable lanes and device performance. The headless checks do not close the visual or Android gate.
