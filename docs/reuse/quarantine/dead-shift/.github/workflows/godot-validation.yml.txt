@@ -1,0 +1,45 @@
+name: Godot validation
+on:
+  push:
+    paths: ['godot/**', '.github/workflows/godot-validation.yml']
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install asset downloader runtime
+        run: |
+          apt-get update
+          apt-get install -y python3 ca-certificates
+          python3 --version
+      - name: Acquire infected rigs
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/agentkaerf/FreeModels.git /tmp/deadshift-rigs
+          git -C /tmp/deadshift-rigs sparse-checkout set 'Zombie Apocalypse Kit - March 2024/Characters/glTF'
+          mkdir -p godot/assets/infected
+          cp -r '/tmp/deadshift-rigs/Zombie Apocalypse Kit - March 2024/Characters/glTF/.' godot/assets/infected/
+      - name: Restore curated asset cache
+        id: asset-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot/assets/polyhaven
+            godot/assets/ambientcg
+          key: deadshift-curated-v2-${{ hashFiles('tools/fetch_polyhaven.py', 'tools/curate_ambientcg.py') }}
+      - name: Fetch Poly Haven collection
+        if: steps.asset-cache.outputs.cache-hit != 'true'
+        run: python3 tools/fetch_polyhaven.py
+      - name: Curate ambientCG village materials
+        if: steps.asset-cache.outputs.cache-hit != 'true'
+        run: python3 tools/curate_ambientcg.py
+      - name: Import project
+        run: godot --headless --path godot --editor --import
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot --quit-after 600 2>&1 | tee /tmp/godot.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/godot.log; then exit 1; fi
