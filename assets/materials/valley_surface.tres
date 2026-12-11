@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://scripts/world/valley_surface.gdshader" id="1_surface"]
+[ext_resource type="Texture2D" path="res://assets/materials/valley_meadow.webp" id="2_meadow"]
+[ext_resource type="Texture2D" path="res://assets/materials/valley_forest_floor.webp" id="3_floor"]
+
+[resource]
+shader = ExtResource("1_surface")
+shader_parameter/meadow_map = ExtResource("2_meadow")
+shader_parameter/forest_floor_map = ExtResource("3_floor")

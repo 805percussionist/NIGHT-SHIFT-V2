@@ -44,12 +44,10 @@
 
 [ext_resource type="Script" path="res://scripts/world/opening_road_finish.gd" id="25_road_finish"]
 
-[sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
-albedo_color = Color(0.17, 0.22, 0.2, 1)
-roughness = 1.0
+[ext_resource type="Material" path="res://assets/materials/valley_surface.tres" id="26_ground"]
 
 [sub_resource type="PlaneMesh" id="ExpansionPlane"]
-material = SubResource("ExpansionTerrain")
+material = ExtResource("26_ground")
 size = Vector2(256, 256)
 
 [node name="Bootstrap" type="Node3D"]

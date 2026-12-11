@@ -1,4 +1,5 @@
 extends Node3D
+const VALLEY_SURFACE := preload("res://assets/materials/valley_surface.tres")
 @export var extent: float = 180.0
 @export var cells: int = 120
 var noise := FastNoiseLite.new()
@@ -27,9 +28,6 @@ func _ready() -> void:
 	st.generate_normals()
 	var ground := MeshInstance3D.new()
 	ground.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#414e3b")
-	mat.roughness = 1.0
-	ground.material_override = mat
+	ground.material_override = VALLEY_SURFACE
 	add_child(ground)
 	# Distant scenery only: the original gameplay floor owns collision.
