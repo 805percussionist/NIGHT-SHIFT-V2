@@ -1,0 +1,2 @@
+# Economy draft
+Separate expedition credits from persistent restoration resources; final currency count not fixed. Credit ledger: closing = opening + earned - purchases - repairs. Reject negative balances, duplicate rewards and invalid purchases. Persistent rewards issued once per encounter ID. Preview costs and consequences. Cosmetics never modify competitive power. No paid pressure, randomized paid rewards or forced ads. Test affordability, recovery after defeat, and whether dominant strategies crowd out alternatives. No revenue forecast until assumptions are sourced.
