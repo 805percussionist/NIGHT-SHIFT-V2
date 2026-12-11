@@ -1,0 +1,71 @@
+name: Android Installation Doctor
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Android build run ID
+        required: true
+  workflow_run:
+    workflows: ["Godot Android APK"]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Download candidate APK
+        id: candidate
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: DeadShift-Godot-APK
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Download export diagnostics
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: Android-diagnostics
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: report/export
+      - name: Inspect export failures
+        if: always()
+        run: |
+          mkdir -p report
+          grep -RinE 'error|failed|exception|parse error' report/export > report/export-errors.txt || true
+          if ! find candidate -name '*.apk' -print -quit 2>/dev/null | grep -q .; then
+            echo 'No APK published; inspect export-errors.txt and upstream job logs.' | tee report/result.txt
+            exit 1
+          fi
+      - name: Static APK inspection
+        run: |
+          set -o pipefail
+          sdkmanager "build-tools;35.0.0"
+          APK=$(find candidate -name '*.apk' -print -quit)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          sha256sum "$APK" | tee report/sha256.txt
+          unzip -t "$APK" > report/zip.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee report/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee report/badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > report/manifest.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK" > report/alignment.txt
+          python3 tools/check_apk.py "$APK" | tee report/native-libraries.txt
+      - name: Explain emulator coverage
+        if: always()
+        run: |
+          mkdir -p report
+          echo 'APK is ARM64-only. Standard x86_64 hosted emulator is not a valid native installation test. Physical ARM64 device or compatible ARM64 emulator required.' > report/device-coverage.txt
+      - name: Publish diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Installation-Doctor
+          path: report/
