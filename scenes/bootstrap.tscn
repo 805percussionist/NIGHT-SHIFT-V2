@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -39,6 +39,8 @@
 [ext_resource type="Script" path="res://scripts/world/village_landmarks.gd" id="22_landmarks"]
 
 [ext_resource type="Script" path="res://scripts/world/river_dressing.gd" id="23_river"]
+
+[ext_resource type="Script" path="res://scripts/world/riverside_grove.gd" id="24_grove"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -90,6 +92,9 @@ mesh = SubResource("ExpansionPlane")
 
 [node name="RiverDressing" type="Node3D" parent="."]
 script = ExtResource("23_river")
+
+[node name="RiversideGrove" type="Node3D" parent="."]
+script = ExtResource("24_grove")
 
 [node name="VillageLandmarks" type="Node3D" parent="."]
 script = ExtResource("22_landmarks")
