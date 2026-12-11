@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -25,6 +25,8 @@
 [ext_resource type="Script" path="res://scripts/world/village_panel.gd" id="14_village"]
 
 [ext_resource type="Script" path="res://scripts/world/run_checkpoint.gd" id="15_checkpoint"]
+
+[ext_resource type="Script" path="res://scripts/world/checkpoint_choice.gd" id="16_checkpoint_choice"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -89,3 +91,7 @@ script = ExtResource("14_village")
 
 [node name="RunCheckpoint" type="Node" parent="."]
 script = ExtResource("15_checkpoint")
+
+[node name="CheckpointChoice" type="CanvasLayer" parent="."]
+layer = 30
+script = ExtResource("16_checkpoint_choice")

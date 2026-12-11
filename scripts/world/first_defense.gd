@@ -55,6 +55,7 @@ var _wave_spent := 0
 var _wave_repaired := 0
 var _last_report: Dictionary = {}
 var _restored := false
+var _resume_pending := false
 var _build_role: StringName = &"ballistic"
 
 func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D], pad_roots: Array[Node3D], camera: Camera3D) -> bool:
@@ -86,7 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func pick_pad(pixel: Vector2) -> bool:
-	if not is_instance_valid(_camera) or not _camera.is_current() or run.phase != Run.Phase.PREP:
+	if _resume_pending or not is_instance_valid(_camera) or not _camera.is_current() or run.phase != Run.Phase.PREP:
 		return false
 	var hit: Variant = Plane(Vector3.UP,0.0).intersects_ray(_camera.project_ray_origin(pixel),_camera.project_ray_normal(pixel))
 	if hit == null:
@@ -125,7 +126,7 @@ func maximum_progress() -> float:
 
 
 func repair_offer() -> int:
-	if run.phase != Run.Phase.PREP or run.simulation_paused or home_health() <= 0:
+	if _resume_pending or run.phase != Run.Phase.PREP or run.simulation_paused or home_health() <= 0:
 		return 0
 	return mini(25,mini(100-home_health(),credits()))
 
@@ -151,7 +152,7 @@ func build_role() -> StringName:
 	return _build_role
 
 func select_role(role: StringName) -> bool:
-	if run.phase != Run.Phase.PREP or not Roles.PRICES.has(role):
+	if _resume_pending or run.phase != Run.Phase.PREP or not Roles.PRICES.has(role):
 		return false
 	if _build_role != role:
 		_build_role = role
@@ -160,12 +161,14 @@ func select_role(role: StringName) -> bool:
 	return true
 
 func preview_purchase() -> bool:
+	if _resume_pending:
+		return false
 	if tower_tier(selected_pad()) > 0:
 		return _placement.preview_upgrade() != null
 	return _placement.preview(_build_role) != null
 func confirm_purchase() -> bool:
 	var q := _placement.read_quote()
-	return q != null and _placement.confirm(q.pad,q.revision)
+	return not _resume_pending and q != null and _placement.confirm(q.pad,q.revision)
 func cancel_purchase() -> void:
 	_placement.cancel_quote()
 func next_wave() -> bool:
@@ -186,6 +189,8 @@ func wave_forecast() -> Dictionary:
 	return next
 
 func deploy() -> bool:
+	if _resume_pending:
+		return false
 	var plan := wave_forecast()
 	var roles: Dictionary[StringName,int] = {}
 	roles.assign(plan.roles)
@@ -395,3 +400,8 @@ func restore_preparation(raw: Dictionary) -> bool:
 	preparation_restored.emit()
 	changed.emit()
 	return true
+
+
+func set_resume_pending(value: bool) -> void:
+	_resume_pending = value
+	changed.emit()

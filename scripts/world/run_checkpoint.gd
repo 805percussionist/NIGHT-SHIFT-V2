@@ -24,6 +24,7 @@ func activate(path: String) -> void:
 	_store = Store.new(path)
 	_existing = _store.read()
 	_writable = _existing.is_empty()
+	_game.set_resume_pending(not _writable)
 	availability_changed.emit()
 
 func saved_summary() -> Dictionary:
@@ -33,6 +34,7 @@ func continue_saved() -> bool:
 	if _existing.is_empty() or not _game.restore_preparation(_existing):
 		return false
 	_writable = true
+	_game.set_resume_pending(false)
 	availability_changed.emit()
 	return true
 
@@ -43,3 +45,15 @@ func _save_safe() -> void:
 	if not payload.is_empty() and _store.write(payload):
 		_existing = payload
 		availability_changed.emit()
+
+
+func choice_pending() -> bool:
+	return _store != null and not _writable and not _existing.is_empty()
+
+func start_new() -> bool:
+	if not choice_pending() or not _game.can_restore_preparation():
+		return false
+	_writable = true
+	_game.set_resume_pending(false)
+	availability_changed.emit()
+	return true
