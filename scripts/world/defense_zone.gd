@@ -34,6 +34,7 @@ func _ready() -> void:
 	_build_courtyard()
 	_build_gate()
 	_build_garden()
+	_build_village_details()
 func road(a: Vector3,b: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
@@ -42,7 +43,7 @@ func road(a: Vector3,b: Vector3) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("#59574e")
 	mat.roughness = 0.92
-	mesh.material_override = mat
+	mesh.material_override = PAVING_MATERIAL
 	add_child(mesh)
 	mesh.position = (a+b)*0.5 + Vector3.UP*0.04
 	mesh.look_at(b+Vector3.UP*0.04,Vector3.UP)
@@ -133,3 +134,34 @@ func _build_garden() -> void:
 			crown.material_override = mat
 			add_child(crown)
 			crown.position = p+Vector3.UP*4.2
+
+func _build_village_details() -> void:
+	var wood := Color("#45372c")
+	var roof_color := Color("#333d42")
+	for center in [Vector3(-22,0,46),Vector3(0,0,58),Vector3(22,0,46)]:
+		# Roof ribs and extended entry awnings.
+		for i in range(13):
+			for side in [-1.0,1.0]:
+				var rib := _piece(center+Vector3(float(i)-6.0,6.27,side*2.6),Vector3(0.12,0.15,6.2),roof_color)
+				rib.rotation.x = side*0.38
+		_piece(center+Vector3(0,3.9,5.5),Vector3(5.5,0.25,2.5),roof_color)
+		for x in [-2.4,2.4]:
+			_piece(center+Vector3(x,1.9,6.3),Vector3(0.22,3.8,0.22),wood)
+		_piece(center+Vector3(0,0.2,5.8),Vector3(5.5,0.4,2.6),Color("#66645b"))
+		# Warm paper windows with horizontal lattice.
+		for x in [-4.0,4.0]:
+			var pane := _piece(center+Vector3(x,2.6,4.77),Vector3(2.4,1.5,0.08),Color("#d5b681"))
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = Color("#d5b681")
+			glow.emission_enabled = true
+			glow.emission = Color("#d5a46b")
+			glow.emission_energy_multiplier = 0.45
+			pane.material_override = glow
+			_piece(center+Vector3(x,2.6,4.88),Vector3(2.5,0.09,0.1),wood)
+	for x in [-30.0,-15.0,15.0,30.0]:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color("#ffb66e")
+		lamp.light_energy = 0.65
+		lamp.omni_range = 9.0
+		add_child(lamp)
+		lamp.position = Vector3(x,3.4,32)
