@@ -1,0 +1,51 @@
+name: Android Export Preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-preflight.yml', 'tools/fix_android_manifest.py', 'tools/check_apk.py']
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated project
+        shell: bash
+        run: |
+          apt-get update && apt-get install -y python3 ca-certificates libfontconfig1 fontconfig fonts-dejavu-core
+          sdkmanager --sdk_root="$ANDROID_HOME" --install "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p /tmp/preflight "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates" report
+          if [ -d /root/.local/share/godot/export_templates ] && [ "$HOME" != /root ]; then
+            cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
+          fi
+          cp godot/export_presets.cfg godot/icon.svg /tmp/preflight/
+          sed -i 's/com.deadshift.game/com.deadshift.preflight/' /tmp/preflight/export_presets.cfg
+          cp godot/project.godot /tmp/preflight/project.godot
+          test -s "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+          printf '[gd_scene format=3]\n[node name="Preflight" type="Node3D"]\n' > /tmp/preflight/main.tscn
+          keytool -genkeypair -keystore /tmp/preflight.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Preflight"
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}" > "$HOME/.config/godot/editor_settings-4.5.tres"
+      - name: Export and inspect minimal APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path /tmp/preflight --editor --import 2>&1 | tee report/import.log
+          godot --headless --verbose --path /tmp/preflight --export-debug Android /tmp/unsigned.apk 2>&1 | tee report/export.log
+          python3 tools/fix_android_manifest.py /tmp/unsigned.apk /tmp/normalized.apk | tee report/normalization.txt
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          "$B/aapt" dump badging /tmp/normalized.apk | tee report/badging.txt
+          "$B/zipalign" -P 16 -f 4 /tmp/normalized.apk /tmp/aligned.apk
+          "$B/apksigner" sign --ks /tmp/preflight.keystore --ks-pass pass:android --key-pass pass:android --out /tmp/signed.apk /tmp/aligned.apk
+          "$B/apksigner" verify --verbose --print-certs /tmp/signed.apk | tee report/signature.txt
+          "$B/zipalign" -c -P 16 -v 4 /tmp/signed.apk > report/alignment.txt
+          "$B/aapt" dump xmltree /tmp/signed.apk AndroidManifest.xml > report/manifest.txt
+          python3 tools/check_apk.py /tmp/signed.apk | tee report/native.txt
+      - name: Preserve preflight results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-preflight-report
+          path: report/
