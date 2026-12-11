@@ -18,7 +18,7 @@ static func wave_plan(number: int) -> Dictionary:
 		roles[role] = roles.get(role,0)+1
 	var seconds_per_tick := 0.05
 	var spacing := roundi(maxf(0.24,0.52-0.006*developed)/seconds_per_tick)
-	var breath := roundi(maxf(1.28,3.4-0.049*developed)/seconds_per_tick)
+	var breath := roundi(maxf(1.28,2.35-0.037*developed)/seconds_per_tick)
 	# Late fronts keep their staged intake but increase the size of a reinforcing pack.
 	var pack := mini(28,3+floori(float(developed-2)/9.0))
 	var cap := mini(LATE_ACTIVE_CAP,12+floori(float(developed)*0.20))

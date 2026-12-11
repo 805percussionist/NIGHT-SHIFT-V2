@@ -38,3 +38,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [Gate repair and spend/earn recap](../preproduction/GATE_REPAIR_LEDGER.md) are verified in the mounted game. C07 still needs last-good checkpoint protection under defeat/reload.
 
 - [First village projects and survivor milestones](../preproduction/FIRST_VILLAGE_PROJECTS.md) are playable and have independent village persistence. Combat checkpoint integration remains open; P08 is not marked complete.
+
+- [Two ten-wave builds](../preproduction/TEN_WAVE_VILLAGE_BALANCE.md) clear with the new village milestones; the expanded fronts now begin with north pressure and shorter gaps. Full balance acceptance is still open.

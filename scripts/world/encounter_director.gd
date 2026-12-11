@@ -26,7 +26,7 @@ func bind(run: Run, routes: Dictionary[StringName, Path3D]) -> bool:
 	_run.phase_changed.connect(_on_phase_changed)
 	return true
 
-func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0, active_lanes: Array[StringName] = []) -> bool:
+func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0, active_lanes: Array[StringName] = [], leading_lane: StringName = &"") -> bool:
 	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or seed_value < 0 or interval_ticks < 1 or pack_size < 0 or pack_break_ticks < 0:
 		return false
 	var entries: Dictionary[StringName, Vector3] = {}
@@ -46,7 +46,7 @@ func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int
 		entries[lane] = entry
 	var lanes: Array[StringName] = []
 	lanes.assign(entries.keys())
-	if not _queue.configure(seed_value,_run.wave,roles,lanes,max_active):
+	if not _queue.configure(seed_value,_run.wave,roles,lanes,max_active,leading_lane):
 		return false
 	_wave = _run.wave
 	_entry_by_lane = entries

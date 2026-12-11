@@ -8,14 +8,23 @@ var _cap := 0
 var _aborted := false
 var _active: Dictionary[int, bool] = {}
 
-func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int) -> bool:
+func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int, leading_lane: StringName = &"") -> bool:
 	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear() and not _aborted):
 		return false
 	var canonical_lanes := lanes.duplicate()
 	canonical_lanes.sort()
-	for i in range(canonical_lanes.size()):
-		if canonical_lanes[i].is_empty() or (i > 0 and canonical_lanes[i] == canonical_lanes[i - 1]):
+	if not leading_lane.is_empty():
+		if not canonical_lanes.has(leading_lane):
 			return false
+		canonical_lanes.erase(leading_lane)
+		canonical_lanes.push_front(leading_lane)
+	var named: Dictionary[StringName,bool] = {}
+	for lane in canonical_lanes:
+		if lane.is_empty() or named.has(lane):
+			return false
+		named[lane] = true
+	if named.size()!=lanes.size():
+		return false
 	var canonical_roles := roles.keys()
 	canonical_roles.sort()
 	var total := 0
@@ -36,7 +45,12 @@ func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, in
 		mix[j] = role
 	_deck.clear()
 	for i in range(mix.size()):
-		_deck.append({&"id": i + 1, &"role": mix[i], &"lane": canonical_lanes[rng.randi_range(0, canonical_lanes.size() - 1)]})
+		var lane_index := rng.randi_range(0,canonical_lanes.size()-1)
+		if not leading_lane.is_empty():
+			@warning_ignore("integer_division")
+			var rank := i / canonical_lanes.size()
+			lane_index = (i + rank) % canonical_lanes.size()
+		_deck.append({&"id": i + 1, &"role": mix[i], &"lane": canonical_lanes[lane_index]})
 	_cursor = 0
 	_encounter = encounter
 	_aborted = false
