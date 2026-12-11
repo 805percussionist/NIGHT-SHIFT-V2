@@ -5,6 +5,7 @@ const Placement := preload("res://scripts/placement_transaction.gd")
 const Director := preload("res://scripts/world/encounter_director.gd")
 const Slot := preload("res://scripts/visual_slot.gd")
 const Hud := preload("res://scripts/hud_port.gd")
+const Horde := preload("res://scripts/world/horde_rules.gd")
 const TOWER_PRICE := 60
 const TOWER_RANGE := 9.0
 const FIRE_TICKS := 10
@@ -16,6 +17,7 @@ class Enemy:
 	var follower: PathFollow3D
 	var hp: int
 	var speed: float
+	var breach: int
 	var wave: int
 	var id: int
 
@@ -104,11 +106,10 @@ func cancel_purchase() -> void:
 func next_wave() -> bool:
 	return run.begin_next_preparation()
 func deploy() -> bool:
-	var extra := clampi(run.wave-1,0,6)
-	var roles: Dictionary[StringName,int] = {&"walker":8+extra, &"runner":extra}
-	if extra == 0:
-		roles.erase(&"runner")
-	if not _director.deploy(4701+run.wave,roles,12,12):
+	var plan := Horde.wave_plan(run.wave)
+	var roles: Dictionary[StringName,int] = {}
+	roles.assign(plan.roles)
+	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath):
 		return false
 	_killed = 0
 	_breached = 0
@@ -146,15 +147,19 @@ func _spawn(wave: int, id: int, role: StringName, _lane: StringName, _entry: Vec
 	var enemy := Enemy.new()
 	enemy.wave = wave
 	enemy.id = id
-	enemy.speed = 4.6 if role == &"runner" else 2.8
-	enemy.hp = 28 if role == &"runner" else 40
+	var profile := Horde.enemy_profile(role)
+	enemy.speed = profile.speed
+	enemy.hp = profile.hp
+	enemy.breach = profile.breach
 	var follower := PathFollow3D.new()
 	follower.rotation_mode = PathFollow3D.ROTATION_NONE
 	follower.loop = false
 	_route.add_child(follower)
+	follower.h_offset = Horde.lateral_offset(wave,id)
 	enemy.follower = follower
 	var shape := Slot.new()
 	follower.add_child(shape)
+	shape.scale = profile.scale
 	shape.update_mesh(role,Slot.Kind.INFECTED,null,false)
 	_enemies[id] = enemy
 
@@ -177,7 +182,7 @@ func _tick(_seed: int, tick: int) -> void:
 			_remove(target)
 	for enemy in _enemies.values():
 		enemy.follower.progress += enemy.speed * Run.STEP_SECONDS
-		if enemy.follower.progress_ratio >= 0.99999 and _director.resolve(enemy.wave,enemy.id,20):
+		if enemy.follower.progress_ratio >= 0.99999 and _director.resolve(enemy.wave,enemy.id,enemy.breach):
 			_breached += 1
 			_remove(enemy)
 			if home_health() == 0:

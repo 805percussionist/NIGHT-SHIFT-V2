@@ -10,6 +10,10 @@ var _routes: Dictionary[StringName, Path3D] = {}
 var _wave := 0
 var _entry_by_lane: Dictionary[StringName, Vector3] = {}
 var _step_every := 1
+var _pack_size := 0
+var _pack_break := 0
+var _next_tick := 0
+var _sent := 0
 var _queue := Queue.new()
 var _home_hp := 100
 
@@ -21,8 +25,8 @@ func bind(run: Run, routes: Dictionary[StringName, Path3D]) -> bool:
 	_run.fixed_tick.connect(_on_tick)
 	return true
 
-func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int) -> bool:
-	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or seed_value < 0 or interval_ticks < 1:
+func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int, pack_size: int = 0, pack_break_ticks: int = 0) -> bool:
+	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or seed_value < 0 or interval_ticks < 1 or pack_size < 0 or pack_break_ticks < 0:
 		return false
 	var entries: Dictionary[StringName, Vector3] = {}
 	for lane in _routes:
@@ -40,6 +44,10 @@ func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int
 	_wave = _run.wave
 	_entry_by_lane = entries
 	_step_every = interval_ticks
+	_pack_size = pack_size
+	_pack_break = maxi(interval_ticks,pack_break_ticks)
+	_next_tick = interval_ticks
+	_sent = 0
 	if not _run.begin_defense(seed_value):
 		return false
 	counts_changed.emit(pending_count(),active_count())
@@ -65,10 +73,12 @@ func _on_tick(_seed: int, tick: int) -> void:
 	if _home_hp == 0:
 		_run.publish_wave_state(pending_count(),active_count(),_home_hp)
 		return
-	if tick % _step_every == 0:
+	if tick >= _next_tick:
 		var batch := _queue.take_ready(1)
 		for actor in batch:
 			actor_spawned.emit(_wave,actor.id,actor.role,actor.lane,_entry_by_lane[actor.lane])
 		if not batch.is_empty():
+			_sent += batch.size()
+			_next_tick = tick + (_pack_break if _pack_size > 0 and _sent % _pack_size == 0 else _step_every)
 			counts_changed.emit(pending_count(),active_count())
 	_run.publish_wave_state(pending_count(),active_count(),_home_hp)

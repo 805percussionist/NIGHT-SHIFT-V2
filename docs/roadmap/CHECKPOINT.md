@@ -28,3 +28,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - Before changing a packet or shared file, fetch current `main` and identify concurrent changes. Keep docs and tests isolated to the assigned paths; never force-push or treat a private chat as a shared lock.
 
 - **W07:** [Opening camp surfaces and cleared pad strip](../preproduction/CAMP_WORLD_PROOF.md) are verified. Retain the separate day/night battlefield and player-paced daytime village work. The W08/V02 lighting and phase integration are separate.
+
+- [Legacy horde pacing and three melee profiles](../preproduction/HORDE_RULES_PROOF.md) are mounted and stress-tested. Full P02/P03/P07 and the larger battlefield remain open.
