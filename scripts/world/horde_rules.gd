@@ -34,6 +34,8 @@ static func wave_plan(number: int) -> Dictionary:
 			plan.merge({"pack":2,"spacing":9,"breath":25,"cadence":"Quick pairs"},true)
 		9, 10:
 			plan.merge({"pack":5,"spacing":8,"breath":31,"cadence":"Massed packs"},true)
+	if wave == 10:
+		plan.closing_role = &"brute"
 	return plan
 
 

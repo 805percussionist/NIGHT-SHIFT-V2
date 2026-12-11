@@ -23,7 +23,10 @@ func play(mixed: bool) -> bool:
 	run.set_physics_process(false)
 	var plan := "precision/frost" if mixed else "two repeaters"
 	var entries: Array[StringName] = []
-	opening.get_node("EncounterDirector").actor_spawned.connect(func(_wave:int,_id:int,_role:StringName,lane:StringName,_where:Vector3)->void: entries.append(lane))
+	var cast: Array[StringName] = []
+	opening.get_node("EncounterDirector").actor_spawned.connect(func(_wave:int,_id:int,role:StringName,lane:StringName,_where:Vector3)->void:
+		entries.append(lane)
+		cast.append(role))
 	var ok: bool = camp.build("lanterns")
 	ok = ok and buy(opening,defense,"NorthLane/Pads/NorthWestForward",&"precision" if mixed else &"ballistic")
 	ok = ok and buy(opening,defense,"NorthLane/Pads/NorthEastRear",&"frost" if mixed else &"ballistic")
@@ -51,6 +54,8 @@ func play(mixed: bool) -> bool:
 			if defense.tower_count()==6:
 				upgrade(opening,defense,"NorthLane/Pads/NorthWestForward")
 		entries.clear()
+		cast.clear()
+		var before: Dictionary = defense.wave_forecast()
 		if not defense.deploy():
 			printerr(plan," could not deploy ",wave)
 			opening.free()
@@ -67,6 +72,11 @@ func play(mixed: bool) -> bool:
 			for id in entries.slice(0,3):
 				entry_set[id] = true
 			ok = ok and not entries.is_empty() and entries[0]==&"north" and entry_set.size()==3 and first_action<8.0
+		if wave == 10:
+			ok = ok and before.get("closing_role",&"") == &"brute" and cast.size() == before.total
+			ok = ok and not cast.is_empty() and cast.back() == &"brute"
+			for role in before.roles:
+				ok = ok and cast.count(role) == before.roles[role]
 		if run.phase != Run.Phase.REPORT:
 			printerr(plan," could not clear wave ",wave," (gate ",defense.home_health(),")")
 			opening.free()

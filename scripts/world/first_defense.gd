@@ -205,7 +205,9 @@ func deploy() -> bool:
 	roles.assign(plan.roles)
 	var open_lanes: Array[StringName] = []
 	open_lanes.assign(plan.fronts)
-	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath,open_lanes,&"north" if open_lanes.size()>1 else &""):
+	var leading := &"north" if open_lanes.size() > 1 else &""
+	var closing: StringName = plan.get("closing_role",&"")
+	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath,open_lanes,leading,closing):
 		return false
 	_killed = 0
 	_breached = 0
