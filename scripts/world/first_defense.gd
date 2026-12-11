@@ -164,13 +164,21 @@ func cancel_purchase() -> void:
 	_placement.cancel_quote()
 func next_wave() -> bool:
 	return run.begin_next_preparation()
+func wave_forecast() -> Dictionary:
+	var next := Horde.wave_plan(run.wave)
+	var fronts: Array[StringName] = [&"north"]
+	if run.wave >= 3:
+		fronts.assign(_routes.keys())
+		fronts.sort()
+	next["fronts"] = fronts
+	return next
+
 func deploy() -> bool:
-	var plan := Horde.wave_plan(run.wave)
+	var plan := wave_forecast()
 	var roles: Dictionary[StringName,int] = {}
 	roles.assign(plan.roles)
-	var open_lanes: Array[StringName] = [&"north"]
-	if run.wave >= 3:
-		open_lanes.assign(_routes.keys())
+	var open_lanes: Array[StringName] = []
+	open_lanes.assign(plan.fronts)
 	if not _director.deploy(4701+run.wave,roles,plan.cap,plan.spacing,plan.pack,plan.breath,open_lanes,&"north" if open_lanes.size()>1 else &""):
 		return false
 	_killed = 0
