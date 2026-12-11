@@ -1,13 +1,14 @@
 {
   "phase": "Preproduction",
-  "active": "F07",
+  "active": "F08",
   "done": {
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",
     "F02": "docs/preproduction/BLUEPRINT_RECONCILIATION.md",
     "F03": "docs/preproduction/SLICE_DESIGN.md",
     "F04": "docs/preproduction/ASSET_INTAKE.md records eight candidate files and holds.",
     "F05": "docs/preproduction/GODOT_BOOTSTRAP.md: clean Godot 4.5.1 headless boot and main scene launch passed.",
-    "F06": "docs/preproduction/STATE_CONTRACT.md"
+    "F06": "docs/preproduction/STATE_CONTRACT.md",
+    "F07": "docs/preproduction/OPENING_BALANCE_PROBE.md: two affordable openings, two wave mixes and speed stress reproduced; seven model tests passed."
   },
   "blocked": {}
 }
