@@ -2,7 +2,7 @@
 Current gate: vertical slice. Update after each batch with commit and test evidence. No spending; no character generation. Keep unlockable scenery visible in development.
 | ID | Priority | Task | State | Acceptance |
 |---|---|---|---|---|
-| Q01 | P0 | Diagnose native CI failure | Open | Headless import and tests pass |
+| Q01 | P0 | Diagnose native CI failure | Passed at build #64; latest pending | Headless import and tests pass |
 | W01 | P0 | Connect terrain and defense zone to main scene | Code exists | Playable 3D scene, collision and clear lanes |
 | W02 | P0 | Connect horde controller and three routes | Open | Enemies spawn, move, damage and resolve waves |
 | W03 | P0 | Connect HUD New Wave to siege transition | Needs revision | Daytime fast-forward to scheduled alarm; active siege permits additional waves |
@@ -45,3 +45,5 @@ No new systems or scope expansion. Finish approved existing systems only. Priori
 - Preserve other game repositories. Update status only on evidence; never count registry entries as imported assets.
 
 - Environmental batch evidence: riverbank and cascade geometry d756121; terrain materials 86c10d9; camera d48b26d; mountain relief 50a7444; lighting 969f5d7; refuge buildings a1faa11; courtyard 038195c; understory 3e6c05a; gate 415eb35; gardens d8b1d41; approved material integration 0b5833a. W06–W09, W18 and U01 remain partial pending actual renders, asset imports and runtime checks. No gate advanced.
+
+- Native validation run 48740793782 (#64) passed import/parse, infected regression and bootstrap smoke test at 3e6c05a. Latest run 48741224720 (#68) pending; no visual or Android acceptance implied.
