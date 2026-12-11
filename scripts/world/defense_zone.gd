@@ -28,6 +28,7 @@ func _ready() -> void:
 	refuge.name = "VillageDefenseAnchor"
 	refuge.position = Vector3(0,0,48)
 	add_child(refuge)
+	_build_refuge()
 func road(a: Vector3,b: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
@@ -40,3 +41,36 @@ func road(a: Vector3,b: Vector3) -> void:
 	add_child(mesh)
 	mesh.position = (a+b)*0.5 + Vector3.UP*0.04
 	mesh.look_at(b+Vector3.UP*0.04,Vector3.UP)
+
+func _build_refuge() -> void:
+	var timber := Color("#45372c")
+	var plaster := Color("#b6aa8e")
+	var tile := Color("#333d42")
+	# Keep structures behind the approach endpoints.
+	for center in [Vector3(-22,0,46), Vector3(0,0,58), Vector3(22,0,46)]:
+		_piece(center+Vector3.UP*0.3,Vector3(15,0.6,11),Color("#66645b"))
+		_piece(center+Vector3.UP*2.5,Vector3(13,4.4,9),plaster)
+		for x in [-6.2,0.0,6.2]:
+			_piece(center+Vector3(x,2.5,4.6),Vector3(0.3,4.4,0.3),timber)
+		_piece(center+Vector3(0,4.6,0),Vector3(15,0.45,11),timber)
+		for side in [-1.0,1.0]:
+			var roof := _piece(center+Vector3(0,6.0,side*2.6),Vector3(15.6,0.45,6.2),tile)
+			roof.rotation.x = side*0.38
+		_piece(center+Vector3(0,7.1,0),Vector3(16,0.55,0.7),tile)
+		_piece(center+Vector3(0,1.9,4.6),Vector3(2.2,3.6,0.25),timber)
+		for x in [-4.0,4.0]:
+			_piece(center+Vector3(x,2.6,4.65),Vector3(2.6,1.7,0.18),timber)
+			for bar in [-0.8,0.0,0.8]:
+				_piece(center+Vector3(x+bar,2.6,4.8),Vector3(0.12,1.6,0.1),plaster)
+func _piece(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	instance.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.9
+	instance.material_override = material
+	add_child(instance)
+	instance.position = at
+	return instance
