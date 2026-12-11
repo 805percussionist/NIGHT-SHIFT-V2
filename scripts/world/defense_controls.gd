@@ -95,7 +95,8 @@ func _refresh() -> void:
 		var incoming := _game.wave_forecast()
 		_forecast.text = _forecast_line(incoming)
 		if quote == null:
-			_forecast.text += " · " + Horde.counterplay_hint(incoming.roles)
+			var hint := "Pair Frost with a damage tower." if _game.only_support_towers() else Horde.counterplay_hint(incoming.roles)
+			_forecast.text += " · " + hint
 	_stats.text = "WAVE %d   •   %d CREDITS   •   GATE %d / 100" % [_game.run.wave,_game.credits(),_game.home_health()]
 	_build.visible = phase == Run.Phase.PREP and quote == null
 	_deploy.visible = _build.visible

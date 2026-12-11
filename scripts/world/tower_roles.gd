@@ -12,7 +12,7 @@ static func label(role: StringName) -> String:
 static func hint(role: StringName) -> String:
 	match role:
 		&"precision": return "pierces armor"
-		&"frost": return "slows enemies"
+		&"frost": return "slows; pair with damage"
 		_: return "fires rapidly"
 
 static func tint(role: StringName) -> Color:

@@ -173,6 +173,15 @@ func cancel_purchase() -> void:
 	_placement.cancel_quote()
 func next_wave() -> bool:
 	return run.begin_next_preparation()
+func only_support_towers() -> bool:
+	if _towers.is_empty():
+		return false
+	for tower in _towers.values():
+		if tower.role != &"frost":
+			return false
+	return true
+
+
 func wave_forecast() -> Dictionary:
 	var next := Horde.wave_plan(run.wave)
 	var fronts: Array[StringName] = [&"north"]
