@@ -1,0 +1,51 @@
+name: Environment asset acquisition
+on:
+  push:
+    paths: ['.github/workflows/environment-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified candidates
+        run: |
+          python3 - <<'PY'
+          import urllib.request as u, json, pathlib, hashlib
+          root=pathlib.Path('acquired'); root.mkdir(exist_ok=True)
+          ids=['moss_wood','mossy_forest','rock_moss_set_01','wooden_rough_planks','wooden_planks','moss_01','forrest_ground_01','mossy_rock','wood_planks']
+          def fetch(url):
+              return u.urlopen(u.Request(url,headers={'User-Agent':'NightShiftV2-AssetAcquisition/1.0'}),timeout=45)
+          manifest=[]
+          def walk(x):
+              if isinstance(x,dict):
+                  if 'url' in x and isinstance(x['url'],str): yield x
+                  else:
+                      for v in x.values(): yield from walk(v)
+          for aid in ids:
+              try:
+                  with fetch('https://api.polyhaven.com/files/'+aid) as f: data=json.load(f)
+                  candidates=[x for x in walk(data) if '/1k/' in x['url'] or '_1k.' in x['url'] or '_1k_' in x['url']]
+                  for x in candidates[:8]:
+                      url=x['url']
+                      if not url.startswith('https://') or int(x.get('size',0))>20000000: continue
+                      p=root/aid/url.split('/')[-1]; p.parent.mkdir(exist_ok=True)
+                      with fetch(url) as f: b=f.read(20000001)
+                      if len(b)>20000000: continue
+                      digest=hashlib.sha256(b).hexdigest()
+                      if any(m['sha256']==digest for m in manifest): continue
+                      p.write_bytes(b)
+                      manifest.append(dict(asset=aid,url=url,path=str(p),sha256=digest,bytes=len(b),license='CC0',status='candidate'))
+              except Exception as e: print(aid, str(e))
+          (root/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          print('Downloaded files:',len(manifest))
+          if not manifest: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: environment-cc0-candidates
+          path: acquired/
+          retention-days: 7
