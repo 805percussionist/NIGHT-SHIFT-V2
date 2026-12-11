@@ -26,6 +26,7 @@ func _verify() -> void:
 	var pose := camera.global_transform
 	sky.apply_hour(19.7)
 	ok = ok and sun.light_energy < 0.05 and run.phase == Run.Phase.PREP
+	ok = ok and sky.get_node("FieldFill").light_energy > 0.3
 	ok = ok and defense.credits() == 150 and camera.global_transform == pose
 	scene.free()
 	if not ok:

@@ -5,6 +5,7 @@ extends Node3D
 @export var preview_cycle: bool = false
 @export var seconds_per_day: float = 360.0
 var sky_material: ShaderMaterial
+var field_fill: DirectionalLight3D
 func _ready() -> void:
 	if not is_instance_valid(world):
 		return
@@ -20,6 +21,12 @@ func _ready() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
+	field_fill = DirectionalLight3D.new()
+	field_fill.name = "FieldFill"
+	field_fill.rotation_degrees = Vector3(-61.0, -25.0, 0.0)
+	field_fill.light_color = Color("#becdee")
+	field_fill.shadow_enabled = false
+	add_child(field_fill)
 	apply_hour(hour)
 func _process(delta: float) -> void:
 	if preview_cycle:
@@ -41,7 +48,9 @@ func apply_hour(value: float) -> void:
 	env.ambient_light_color = Color("#8594bc").lerp(Color("#fff0d3"), day)
 	env.ambient_light_energy = lerpf(0.28, 0.75, day)
 	env.fog_light_color = horizon
-	env.fog_density = lerpf(0.0028, 0.0014, day)
+	env.fog_density = lerpf(0.0008, 0.0005, day)
+	if is_instance_valid(field_fill):
+		field_fill.light_energy = lerpf(0.5, 0.0, day)
 	if is_instance_valid(sun):
 		var direction := Vector3(cos(angle), elevation, 0.12).normalized()
 		sun.look_at_from_position(sun.global_position, sun.global_position - direction, Vector3.UP)
