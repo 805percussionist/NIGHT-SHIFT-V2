@@ -43,6 +43,8 @@ func _ready() -> void:
 	$SettlementGrowth.bind($RunController,$CampDressing)
 	$VillagePanel.bind($SettlementGrowth,$RunController)
 	$BattlefieldCinema.preview_changed.connect($VillagePanel.set_cinematic)
+	$RunController.phase_changed.connect(_refresh_front_signs)
+	_refresh_front_signs(-1,Run.Phase.PREP)
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()
@@ -63,3 +65,12 @@ func _unlock_expansion(_before: int, after: int) -> void:
 	var camera := $BootstrapCamera as Tactical
 	if camera.calibrate_home(frame,16.0/9.0,0.1):
 		$BattlefieldTouch.bind(camera)
+
+
+func _refresh_front_signs(_before: int, after: int) -> void:
+	var counts: Dictionary = {}
+	if after == Run.Phase.PREP:
+		counts = $FirstDefense.wave_forecast().front_totals
+	$NorthLane/NorthRoute/Ingress.set_preview_count(counts.get(&"north",-1))
+	for id in $ExpansionFronts.routes:
+		$ExpansionFronts.routes[id].get_node("Ingress").set_preview_count(counts.get(id,-1))

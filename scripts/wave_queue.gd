@@ -11,13 +11,9 @@ var _active: Dictionary[int, bool] = {}
 func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int, leading_lane: StringName = &"") -> bool:
 	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear() and not _aborted):
 		return false
-	var canonical_lanes := lanes.duplicate()
-	canonical_lanes.sort()
-	if not leading_lane.is_empty():
-		if not canonical_lanes.has(leading_lane):
-			return false
-		canonical_lanes.erase(leading_lane)
-		canonical_lanes.push_front(leading_lane)
+	var canonical_lanes := order_fronts(lanes,leading_lane)
+	if canonical_lanes.is_empty():
+		return false
 	var named: Dictionary[StringName,bool] = {}
 	for lane in canonical_lanes:
 		if lane.is_empty() or named.has(lane):
@@ -47,9 +43,7 @@ func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, in
 	for i in range(mix.size()):
 		var lane_index := rng.randi_range(0,canonical_lanes.size()-1)
 		if not leading_lane.is_empty():
-			@warning_ignore("integer_division")
-			var rank := i / canonical_lanes.size()
-			lane_index = (i + rank) % canonical_lanes.size()
+			lane_index = front_index(i,canonical_lanes.size())
 		_deck.append({&"id": i + 1, &"role": mix[i], &"lane": canonical_lanes[lane_index]})
 	_cursor = 0
 	_encounter = encounter
@@ -83,3 +77,18 @@ func abort() -> void:
 	_cursor = 0
 	_active.clear()
 	_aborted = true
+
+
+static func order_fronts(fronts: Array[StringName], leading: StringName) -> Array[StringName]:
+	var ordered: Array[StringName] = fronts.duplicate()
+	ordered.sort()
+	if not leading.is_empty():
+		if not ordered.has(leading):
+			return []
+		ordered.erase(leading)
+		ordered.push_front(leading)
+	return ordered
+
+static func front_index(index: int, count: int) -> int:
+	@warning_ignore("integer_division")
+	return (index + index/count) % count

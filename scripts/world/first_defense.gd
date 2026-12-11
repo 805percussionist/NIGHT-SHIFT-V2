@@ -3,6 +3,7 @@ extends Node3D
 const Run := preload("res://scripts/run_controller.gd")
 const Placement := preload("res://scripts/placement_transaction.gd")
 const Director := preload("res://scripts/world/encounter_director.gd")
+const Queue := preload("res://scripts/wave_queue.gd")
 const Slot := preload("res://scripts/visual_slot.gd")
 const Targeting := preload("res://scripts/world/tower_targeting.gd")
 const TierVisual := preload("res://scripts/tower_tier_visual.gd")
@@ -171,6 +172,12 @@ func wave_forecast() -> Dictionary:
 		fronts.assign(_routes.keys())
 		fronts.sort()
 	next["fronts"] = fronts
+	var ordered := Queue.order_fronts(fronts,&"north")
+	var totals: Dictionary[StringName,int] = {}
+	for i in range(int(next.total)):
+		var id := ordered[Queue.front_index(i,ordered.size())]
+		totals[id] = totals.get(id,0)+1
+	next["front_totals"] = totals
 	return next
 
 func deploy() -> bool:

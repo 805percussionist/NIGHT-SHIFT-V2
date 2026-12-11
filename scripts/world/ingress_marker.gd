@@ -11,6 +11,7 @@ var _label: Label3D
 var _arrow: MeshInstance3D
 var _length_meters := 0.0
 var _cinema := false
+var _planned_count := -1
 
 func _ready() -> void:
 	_label = Label3D.new()
@@ -42,7 +43,7 @@ func _rebuild() -> void:
 	for i in range(1,points.size()):
 		_length_meters += _route.to_global(points[i-1]).distance_to(_route.to_global(points[i]))
 	position = points[0]
-	_label.text = "%s\n%d m to gate" % [entry_name, roundi(_length_meters)]
+	_sync_label()
 	var ahead := _route.curve.sample_baked(minf(2.0, _route.curve.get_baked_length())) - points[0]
 	var forward := Vector3(ahead.x,0,ahead.z).normalized()
 	if forward.is_zero_approx():
@@ -64,3 +65,12 @@ func _rebuild() -> void:
 	mesh.surface_end()
 	_arrow.mesh = mesh
 	set_cinematic(_cinema)
+
+
+func set_preview_count(value: int) -> void:
+	_planned_count = value
+	_sync_label()
+
+func _sync_label() -> void:
+	var heading := entry_name if _planned_count<0 else "%s · %d inbound" % [entry_name,_planned_count]
+	_label.text = "%s\n%d m to gate" % [heading,roundi(_length_meters)]
