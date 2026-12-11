@@ -27,3 +27,7 @@
 Return the packet ID, exact base/result revision, changed paths, command and result, what remains untested, and who owns the next check. A done packet has durable evidence, not just a claim. Preserve prior decisions when they still apply. Put unrelated ideas in a later backlog. No new charges, no silent engine swap, no wholesale import of either older game; small, owner-authorized ports must document origin and pass native V2 tests, and no unapproved public release or upload. Distinguish local authored scope from artifact, signature, Android installation, and actual play.
 
 A checkpoint date is for reviewing progress; an unpassed milestone doesn't become accepted because a date arrives. The roadmap deliberately sets no campaign wave cap and promises no calendar release.
+
+## Android playtest approval
+
+After the planned 100-commit checkpoint, run the final validation pass. Do not start creating, building, signing, or exporting an Android APK, even a private test APK, until Gabe explicitly approves the APK step. A commit-count target or a successful test is not approval.

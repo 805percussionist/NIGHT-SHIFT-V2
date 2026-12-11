@@ -32,3 +32,5 @@ Update [progress.json](progress.json) when a result changes, keep this front pag
 - [Legacy horde pacing and three melee profiles](../preproduction/HORDE_RULES_PROOF.md) are mounted and stress-tested. Full P02/P03/P07 remain open. The [expanded battlefield](../preproduction/EXPANDED_BATTLEFIELD_PROOF.md) adds real east and west routes and has a verified wave-three clear.
 
 - [Crowd resource sharing](../preproduction/CROWD_RESOURCE_PROOF.md) is verified on 96 fallback actors. Android tooling is present; export and on-device measurements have not been done.
+
+- Defeat clears the pending and active roster without awarding credits. [Repeater upgrades](../preproduction/REPEATER_UPGRADE_PROOF.md) are now usable; this does not advance the full C06 tower-role gate. APK work requires explicit owner approval after the final tests.
