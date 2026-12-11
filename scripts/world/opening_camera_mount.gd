@@ -21,6 +21,9 @@ func _ready() -> void:
 	if not $BattlefieldCinema.install(camera, $BattlefieldTouch):
 		push_error("Opening cinematic controls could not bind.")
 	$BattlefieldCinema.preview_changed.connect($NorthLane/NorthRoute/Ingress.set_cinematic)
+	var routes: Dictionary[StringName, Path3D] = {&"north": route}
+	if not $EncounterDirector.bind($RunController, routes):
+		push_error("Opening encounter director could not bind to North Lane.")
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()

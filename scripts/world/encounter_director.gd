@@ -1,0 +1,67 @@
+extends Node
+## Binds the deterministic roster to fixed ticks and the authored lane entrance.
+const Run := preload("res://scripts/run_controller.gd")
+const Queue := preload("res://scripts/wave_queue.gd")
+signal actor_spawned(wave: int, id: int, role: StringName, lane: StringName, world_entry: Vector3)
+signal counts_changed(inbound: int, active: int)
+
+var _run: Run
+var _routes: Dictionary[StringName, Path3D] = {}
+var _wave := 0
+var _entry_by_lane: Dictionary[StringName, Vector3] = {}
+var _step_every := 1
+var _queue := Queue.new()
+var _home_hp := 100
+
+func bind(run: Run, routes: Dictionary[StringName, Path3D]) -> bool:
+	if _run != null or not is_instance_valid(run) or routes.is_empty():
+		return false
+	_run = run
+	_routes.assign(routes)
+	_run.fixed_tick.connect(_on_tick)
+	return true
+
+func deploy(seed_value: int, roles: Dictionary[StringName, int], max_active: int, interval_ticks: int) -> bool:
+	if _run == null or _run.phase != Run.Phase.PREP or _run.simulation_paused or seed_value < 0 or interval_ticks < 1:
+		return false
+	var entries: Dictionary[StringName, Vector3] = {}
+	for lane in _routes:
+		var route := _routes[lane]
+		if lane.is_empty() or not is_instance_valid(route) or route.curve == null or route.curve.point_count < 2:
+			return false
+		var entry := route.to_global(route.curve.get_point_position(0))
+		if not entry.is_finite() or route.curve.get_baked_length() <= 0:
+			return false
+		entries[lane] = entry
+	var lanes: Array[StringName] = []
+	lanes.assign(entries.keys())
+	if not _queue.configure(seed_value,_run.wave,roles,lanes,max_active):
+		return false
+	_wave = _run.wave
+	_entry_by_lane = entries
+	_step_every = interval_ticks
+	if not _run.begin_defense(seed_value):
+		return false
+	counts_changed.emit(pending_count(),active_count())
+	return true
+
+func resolve(wave: int, id: int) -> bool:
+	if _run == null or _run.phase != Run.Phase.DEFENDING or _run.simulation_paused or not _queue.resolve(wave,id):
+		return false
+	counts_changed.emit(pending_count(),active_count())
+	return true
+
+func pending_count() -> int:
+	return _queue.pending_count()
+
+func active_count() -> int:
+	return _queue.active_count()
+
+func _on_tick(_seed: int, tick: int) -> void:
+	if tick % _step_every == 0:
+		var batch := _queue.take_ready(1)
+		for actor in batch:
+			actor_spawned.emit(_wave,actor.id,actor.role,actor.lane,_entry_by_lane[actor.lane])
+		if not batch.is_empty():
+			counts_changed.emit(pending_count(),active_count())
+	_run.publish_wave_state(pending_count(),active_count(),_home_hp)

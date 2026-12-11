@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/camera/battlefield_touch.gd" id="6_touch"]
 
 [ext_resource type="PackedScene" path="res://scenes/cameras/battlefield_cinema.tscn" id="7_cinema"]
+
+[ext_resource type="PackedScene" path="res://scenes/run_controller.tscn" id="8_run"]
+[ext_resource type="Script" path="res://scripts/world/encounter_director.gd" id="9_director"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -51,3 +54,8 @@ script = ExtResource("3_camp")
 script = ExtResource("6_touch")
 
 [node name="BattlefieldCinema" parent="." instance=ExtResource("7_cinema")]
+
+[node name="RunController" parent="." instance=ExtResource("8_run")]
+
+[node name="EncounterDirector" type="Node" parent="."]
+script = ExtResource("9_director")

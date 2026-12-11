@@ -1,6 +1,6 @@
 {
   "phase": "Vertical slice development",
-  "active": "C03",
+  "active": "C04",
   "done": {
     "F01": "Initial independent main tip d5539e91384caa0fcbc337965ff80b72ecfd563a was inspected.",
     "F02": "docs/preproduction/BLUEPRINT_RECONCILIATION.md",
@@ -28,7 +28,8 @@
     "W03": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: mounted startup camera fits complete road, pads and ryokan at three landscape sizes; exact home restore and rendered startup verified.",
     "W04": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: live battlefield viewport binds bounded drag/pinch; GUI owns menu touches and camera gestures do not select or spend.",
     "W05": "docs/preproduction/TACTICAL_CAMERA_PROOF.md: mounted perspective approach and ryokan shots rendered with a persistent return; exact prior tactical view restored.",
-    "W06": "docs/preproduction/NORTH_INGRESS_PROOF.md: visible North Entry, route arrows and live path-derived distance match native geometry and survive tactical restoration."
+    "W06": "docs/preproduction/NORTH_INGRESS_PROOF.md: visible North Entry, route arrows and live path-derived distance match native geometry and survive tactical restoration.",
+    "C03": "docs/preproduction/WAVE_QUEUE_PROOF.md: actual opening seeded cadence, spawn location, cap, pause, distinct counts and report verified."
   },
   "blocked": {}
 }
