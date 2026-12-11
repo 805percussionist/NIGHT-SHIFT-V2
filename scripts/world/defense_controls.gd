@@ -19,6 +19,7 @@ var _repair: Button
 var _latest := ""
 
 var _bar: PanelContainer
+var _active_layout := false
 
 func install(game: Defense) -> void:
 	_game = game
@@ -88,6 +89,7 @@ func _action(row: HBoxContainer, id: String, title: String, handler: Callable) -
 
 func _refresh() -> void:
 	var phase := _game.run.phase
+	_apply_combat_layout(phase == Run.Phase.DEFENDING)
 	var quote := _game.quote()
 	_forecast.visible = phase == Run.Phase.PREP
 	if _forecast.visible:
@@ -127,6 +129,26 @@ func _refresh() -> void:
 	else:
 		_message.text = "Tap a pad, choose a tower, then preview." if _game.selected_pad().is_empty() else _latest
 
+
+func _apply_combat_layout(active: bool) -> void:
+	if _active_layout == active:
+		return
+	_active_layout = active
+	if active:
+		_bar.anchor_left = 0.5
+		_bar.anchor_right = 0.5
+		_bar.offset_left = -213.0
+		_bar.offset_right = 213.0
+		_bar.offset_top = -75.0
+		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		_bar.anchor_left = 0.62
+		_bar.anchor_right = 1.0
+		_bar.offset_left = 0.0
+		_bar.offset_right = -14.0
+		_bar.offset_top = -166.0
+		_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bar.offset_bottom = -12.0
 
 func _forecast_line(plan: Dictionary) -> String:
 	var groups := PackedStringArray()
