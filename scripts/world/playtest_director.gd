@@ -42,6 +42,9 @@ func _process(delta: float) -> void:
 	if health <= 0:
 		next_button.disabled = true
 		status.text = "DEFENSE LOST — restart game"
+		for g in groups:
+			for c in g.controllers: c.set_physics_process(false)
+		clock.set_process(false)
 		return
 	if not queued.is_empty() and groups.size() < 4:
 		_spawn_group(queued.pop_front())
@@ -84,7 +87,7 @@ func _spawn_group(number: int) -> void:
 			credits += kills
 			health = maxi(0,health-breaches)
 			g.remaining -= 1)
-		if not c.begin_wave(ceili(float(difficulty.count_for(number))/3.0),difficulty.runners_for(number),number*31+i):
+		if not c.begin_wave(floori(float(difficulty.count_for(number))/3.0) + (1 if i < difficulty.count_for(number)%3 else 0),difficulty.runners_for(number),number*31+i):
 			g.remaining -= 1
 func _sync_visual(c: Node) -> void:
 	var v: MultiMeshInstance3D = c.get_meta("preview_visual")
