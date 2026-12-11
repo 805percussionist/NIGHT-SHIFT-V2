@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -42,6 +42,8 @@
 
 [ext_resource type="Script" path="res://scripts/world/riverside_grove.gd" id="24_grove"]
 
+[ext_resource type="Script" path="res://scripts/world/opening_road_finish.gd" id="25_road_finish"]
+
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
 roughness = 1.0
@@ -83,6 +85,11 @@ script = ExtResource("19_solar")
 world = NodePath("../ValleyEnvironment")
 sun = NodePath("../BlockoutSun")
 hour = 10.0
+
+[node name="OpeningRoadFinish" type="Node3D" parent="." node_paths=PackedStringArray("road", "sky")]
+script = ExtResource("25_road_finish")
+road = NodePath("../NorthLane/Road")
+sky = NodePath("../SolarSky")
 
 [node name="RyokanObjective" parent="." instance=ExtResource("2_home")]
 
