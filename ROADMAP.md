@@ -3,6 +3,7 @@
 **Start here whenever someone says “continue the roadmap.”** NIGHT SHIFT V2 is a clean-slate, native 3D tower-defense game. This roadmap turns the approved blueprint into numbered work; it doesn't replace or republish the blueprint.
 
 1. Open [the live checkpoint](docs/roadmap/CHECKPOINT.md) or run `python3 tools/roadmap_check.py` at repository root.
+   See [Battlefield Layout handoff](docs/production/BATTLEFIELD_LAYOUT_HANDOFF.md) for cross-branch work and acceptance checks.
 2. Read the active packet and its prerequisites. Verify the actual V2 branch tip before touching anything. Do not restart completed work.
 3. Deliver one bounded change, verify its acceptance criteria, and update the checkpoint before committing. Batch parallel work only when paths and dependencies do not conflict.
 4. Open the next ready packet only after its dependencies have verified evidence. Never mark a gate passed from a plan, a render mockup, or a scheduled agent run.
