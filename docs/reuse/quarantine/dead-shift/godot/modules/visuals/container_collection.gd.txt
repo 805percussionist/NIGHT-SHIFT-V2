@@ -1,0 +1,90 @@
+extends Node3D
+
+const CATALOG = "res://assets/polyhaven/container_catalog.tres"
+
+func populate() -> void:
+	if not ResourceLoader.exists(CATALOG):
+		push_warning("Scenery catalog missing: " + CATALOG)
+		return
+	var catalog := load(CATALOG) as Resource
+	if catalog == null:
+		push_warning("Scenery catalog could not load: " + CATALOG)
+		return
+	var entries: Variant = catalog.get("models")
+	if not entries is Array:
+		push_warning("Scenery catalog has invalid models array")
+		return
+	var models: Array = entries
+	var index := 0
+	var zones: Dictionary = {}
+	var anchors := {"storage": Vector2(-16, -18), "workshop": Vector2(16, 4), "nature": Vector2(21, -23), "residential": Vector2(-15, 2), "supplies": Vector2(-15, 20)}
+	for packed in models:
+		if not packed is PackedScene:
+			push_warning("Skipping invalid scenery entry")
+			continue
+		var instance: Node = packed.instantiate()
+		var model := instance as Node3D
+		if model == null:
+			push_warning("Invalid scenery root: " + packed.resource_path)
+			if instance != null:
+				instance.free()
+			continue
+		var holder := Node3D.new()
+		add_child(holder)
+		holder.add_child(model)
+		var bounds := AABB()
+		var found := false
+		for child in holder.find_children("*", "MeshInstance3D", true, false):
+			var mesh := child as MeshInstance3D
+			if mesh.mesh == null:
+				continue
+			var b: AABB = (holder.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+			bounds = bounds.merge(b) if found else b
+			found = true
+		var extent := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+		if not found or extent < 0.001:
+			push_warning("Scenery has no usable bounds: " + packed.resource_path)
+			holder.queue_free()
+			continue
+		var slug: String = packed.resource_path.to_lower()
+		var target := 1.0
+		if "tool" in slug or "hammer" in slug or "lantern" in slug or "bottle" in slug:
+			target = 0.45
+		elif "ladder" in slug or "fence" in slug or "log_" in slug:
+			target = 2.0
+		elif "barrel" in slug or "chair" in slug or "generator" in slug:
+			target = 0.95
+		var zone := "storage"
+		if "tool" in slug or "hammer" in slug or "shovel" in slug or "generator" in slug or "workbench" in slug or "ladder" in slug:
+			zone = "workshop"
+		elif "rock" in slug or "boulder" in slug or "fern" in slug or "bamboo" in slug or "branch" in slug or "stump" in slug or "log_" in slug:
+			zone = "nature"
+		elif "chair" in slug or "table" in slug or "pot" in slug or "lantern" in slug or "basket" in slug:
+			zone = "residential"
+		elif "medical" in slug or "water" in slug or "food" in slug:
+			zone = "supplies"
+		var slot: int = zones.get(zone, 0)
+		zones[zone] = slot + 1
+		var anchor: Vector2 = anchors[zone]
+		var direction := -1.0 if anchor.x < 0.0 else 1.0
+		var x := anchor.x + direction * float(slot % 3) * 1.8
+		var z := anchor.y + float(floori(float(slot) / 3.0)) * 1.8
+		if z > 28.0:
+			z = -26.0 + fposmod(z - 28.0, 52.0)
+			x += direction * 2.0
+		var jitter := Vector2(sin(float(index) * 2.39), cos(float(index) * 1.71)) * 0.22
+		holder.position = Vector3(x + jitter.x, 0.04, clampf(z + jitter.y, -29.0, 29.0))
+		preload("res://modules/visuals/asset_harmonizer.gd").apply(model, "nature" if zone == "nature" else ("equipment" if zone == "workshop" else "building"))
+		holder.scale = Vector3.ONE * (target / extent)
+		model.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+		holder.rotation.y = float(index % 7) * 0.49
+		# Keep scenery outside the central combat corridor.
+		if absf(holder.position.x) - target * 0.5 <= 4.0 or absf(holder.position.z) > 30.0:
+			push_warning("Skipping out-of-bounds scenery: " + slug)
+			holder.queue_free()
+			continue
+		holder.name = "%s_%03d" % [zone, index]
+		index += 1
+	print("Poly Haven village props placed: ", index)
+	if index != models.size():
+		push_warning("Scenery placement incomplete: %d/%d" % [index, models.size()])
