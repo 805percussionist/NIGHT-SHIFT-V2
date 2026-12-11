@@ -4,6 +4,7 @@ const Run := preload("res://scripts/run_controller.gd")
 const Placement := preload("res://scripts/placement_transaction.gd")
 const Director := preload("res://scripts/world/encounter_director.gd")
 const Slot := preload("res://scripts/visual_slot.gd")
+const TierVisual := preload("res://scripts/tower_tier_visual.gd")
 const Hud := preload("res://scripts/hud_port.gd")
 const Horde := preload("res://scripts/world/horde_rules.gd")
 const TOWER_PRICE := 60
@@ -26,6 +27,10 @@ class Tower:
 	var mesh: Node3D
 	var cooldown := 0
 	var flash: MeshInstance3D
+	var appearance: Node3D
+	var radius := TOWER_RANGE
+	var damage := 20
+	var fire_ticks := FIRE_TICKS
 
 var run: Run
 var _director: Director
@@ -54,6 +59,7 @@ func bind(phase: Run, director: Director, routes: Dictionary[StringName,Path3D],
 	if not _placement.configure(run,names,prices,150):
 		return false
 	_placement.purchase_committed.connect(_mount_tower)
+	_placement.upgrade_committed.connect(_upgrade_tower)
 	_placement.quote_changed.connect(func() -> void: changed.emit())
 	_director.actor_spawned.connect(_spawn)
 	run.fixed_tick.connect(_tick)
@@ -78,7 +84,7 @@ func pick_pad(pixel: Vector2) -> bool:
 		var bb := pad.get_aabb().grow(0.22)
 		if local.x >= bb.position.x and local.x <= bb.end.x and local.z >= bb.position.z and local.z <= bb.end.z:
 			if _placement.select_pad(key):
-				feedback.emit("Pad selected" if not _towers.has(key) else "Pad already built")
+				feedback.emit("Pad selected" if not _towers.has(key) else ("Repeater · Tier %d" % tower_tier(key)))
 				changed.emit()
 				return true
 	return false
@@ -86,6 +92,8 @@ func pick_pad(pixel: Vector2) -> bool:
 func selected_pad() -> StringName: return _placement.selected_pad
 func credits() -> int: return _placement.credits
 func tower_count() -> int: return _towers.size()
+func tower_tier(pad: StringName) -> int: return _placement.tier_at(pad)
+func next_upgrade_price() -> int: return _placement.next_upgrade_price(selected_pad())
 func killed() -> int: return _killed
 func breached() -> int: return _breached
 func home_health() -> int: return _director.home_health()
@@ -101,6 +109,8 @@ func maximum_progress() -> float:
 	return greatest
 
 func preview_purchase() -> bool:
+	if tower_tier(selected_pad()) > 0:
+		return _placement.preview_upgrade() != null
 	return _placement.preview(&"ballistic") != null
 func confirm_purchase() -> bool:
 	var q := _placement.read_quote()
@@ -130,7 +140,7 @@ func _mount_tower(pad: StringName, _role: StringName, _price: int) -> void:
 	var visual := Slot.new()
 	add_child(visual)
 	visual.global_position = _pads[pad].global_position + Vector3.UP * 0.14
-	visual.update_mesh(&"opening_tower",Slot.Kind.TOWER,null,false)
+	tower.appearance = visual.update_mesh(&"opening_tower",Slot.Kind.TOWER,null,false)
 	tower.mesh = visual
 	var flash := MeshInstance3D.new()
 	var ring := CylinderMesh.new()
@@ -148,6 +158,21 @@ func _mount_tower(pad: StringName, _role: StringName, _price: int) -> void:
 	tower.flash = flash
 	_towers[pad] = tower
 	feedback.emit("Repeater built")
+	changed.emit()
+
+
+func _upgrade_tower(pad: StringName, tier: int, _price: int) -> void:
+	var tower := _towers[pad]
+	var replacement := TierVisual.new().make_preview(tier)
+	tower.appearance.hide()
+	tower.appearance.queue_free()
+	tower.mesh.add_child(replacement)
+	tower.appearance = replacement
+	tower.damage = 31 if tier == 2 else 44
+	tower.radius = 10.0 if tier == 2 else 11.0
+	tower.fire_ticks = 9 if tier == 2 else 8
+	tower.flash.position.y = 1.53 if tier == 2 else 1.89
+	feedback.emit("Repeater upgraded to tier %d" % tier)
 	changed.emit()
 
 func _spawn(wave: int, id: int, role: StringName, lane: StringName, _entry: Vector3) -> void:
@@ -179,12 +204,12 @@ func _tick(_seed: int, tick: int) -> void:
 		tower.cooldown = maxi(0,tower.cooldown-1)
 		if tower.cooldown > 0:
 			continue
-		var target := _target(tower.mesh.global_position)
+		var target := _target(tower.mesh.global_position,tower.radius)
 		if target == null:
 			continue
-		tower.cooldown = FIRE_TICKS
+		tower.cooldown = tower.fire_ticks
 		tower.flash.show()
-		target.hp -= 20
+		target.hp -= tower.damage
 		if target.hp <= 0 and _director.resolve(target.wave,target.id):
 			_killed += 1
 			_remove(target)
@@ -198,11 +223,11 @@ func _tick(_seed: int, tick: int) -> void:
 	if tick % 4 == 0:
 		changed.emit()
 
-func _target(at: Vector3) -> Enemy:
+func _target(at: Vector3, radius: float) -> Enemy:
 	var best: Enemy
 	for actor in _enemies.values():
 		var pos: Vector3 = actor.follower.global_position
-		if Vector2(at.x-pos.x,at.z-pos.z).length_squared() > TOWER_RANGE*TOWER_RANGE:
+		if Vector2(at.x-pos.x,at.z-pos.z).length_squared() > radius*radius:
 			continue
 		var remaining: float = actor.route_length - actor.follower.progress
 		var best_remaining: float = INF if best == null else best.route_length - best.follower.progress

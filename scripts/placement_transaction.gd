@@ -4,9 +4,12 @@ const Run = preload("res://scripts/run_controller.gd")
 const Hud = preload("res://scripts/hud_port.gd")
 signal quote_changed
 signal purchase_committed(pad: StringName, role: StringName, paid: int)
+signal upgrade_committed(pad: StringName, tier: int, paid: int)
+const UPGRADE_PRICES := {2: 70, 3: 115}
 
 var _run: Run
 var _roles: Dictionary[StringName, StringName] = {}
+var _tiers: Dictionary[StringName, int] = {}
 var _prices: Dictionary[StringName, int] = {}
 var _selected: StringName
 var _quote: Hud.Quote
@@ -72,6 +75,31 @@ func preview(role: StringName) -> Hud.Quote:
 	return quote.copy()
 
 
+func tier_at(pad: StringName) -> int:
+	return _tiers.get(pad,0)
+
+
+func next_upgrade_price(pad: StringName) -> int:
+	return UPGRADE_PRICES.get(tier_at(pad)+1,0) if role_at(pad) != &"" else 0
+
+
+func preview_upgrade() -> Hud.Quote:
+	var price := next_upgrade_price(_selected)
+	if not _may_build() or price <= 0:
+		cancel_quote()
+		return null
+	_revision += 1
+	var q := Hud.Quote.new()
+	q.pad = _selected
+	q.role = role_at(_selected)
+	q.price = price
+	q.revision = _revision
+	q.target_tier = tier_at(_selected)+1
+	_quote = q
+	quote_changed.emit()
+	return q.copy()
+
+
 func read_quote() -> Hud.Quote:
 	return _quote.copy() if _quote != null else null
 
@@ -89,15 +117,25 @@ func set_price(role: StringName, value: int) -> bool:
 func confirm(pad: StringName, quoted_revision: int) -> bool:
 	if not _may_build() or _quote == null or _quote.revision != quoted_revision or _quote.pad != pad or _selected != pad:
 		return false
-	if not _roles.has(pad) or role_at(pad) != &"" or not _prices.has(_quote.role) or _prices[_quote.role] != _quote.price or _credits < _quote.price:
-		return false
+	var tier := _quote.target_tier
 	var paid := _quote.price
 	var role := _quote.role
+	if not _roles.has(pad) or _credits < paid:
+		return false
+	if tier == 1:
+		if role_at(pad) != &"" or not _prices.has(role) or _prices[role] != paid:
+			return false
+	elif role_at(pad) != role or tier_at(pad)+1 != tier or next_upgrade_price(pad) != paid or paid <= 0:
+		return false
 	_credits -= paid
-	_roles[pad] = role
+	_tiers[pad] = tier
 	_quote = null
-	# Economic and occupancy state are committed before any observer can submit another command.
-	purchase_committed.emit(pad, role, paid)
+	# Commit state before observers receive changes, preventing duplicate debits.
+	if tier == 1:
+		_roles[pad] = role
+		purchase_committed.emit(pad, role, paid)
+	else:
+		upgrade_committed.emit(pad, tier, paid)
 	quote_changed.emit()
 	return true
 

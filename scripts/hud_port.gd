@@ -11,6 +11,7 @@ class Quote:
 	var role: StringName
 	var price: int
 	var revision: int
+	var target_tier: int = 1
 
 	func copy() -> Quote:
 		var value := Quote.new()
@@ -18,6 +19,7 @@ class Quote:
 		value.role = role
 		value.price = price
 		value.revision = revision
+		value.target_tier = target_tier
 		return value
 
 

@@ -77,9 +77,13 @@ func _refresh() -> void:
 	_cancel.visible = quote != null
 	_next.visible = phase == Run.Phase.REPORT
 	_restart.visible = phase == Run.Phase.DEFEAT
-	_build.disabled = not _game.pad_can_build()
+	var current_tier := _game.tower_tier(_game.selected_pad())
+	var upgrade_price := _game.next_upgrade_price()
+	_build.text = "Preview repeater" if current_tier == 0 else ("Preview upgrade" if upgrade_price > 0 else "Maximum tier")
+	_build.disabled = (not _game.pad_can_build()) if current_tier == 0 else (upgrade_price <= 0)
+	_buy.disabled = quote != null and _game.credits() < quote.price
 	if quote != null:
-		_message.text = "Place repeater for %d credits?" % quote.price
+		_message.text = "Place repeater for %d credits?" % quote.price if quote.target_tier == 1 else "Tier %d · %d credits · more damage, range and speed" % [quote.target_tier,quote.price]
 	elif phase == Run.Phase.DEFENDING:
 		_message.text = "%d inbound   •   %d on the field   •   %d stopped" % [_game.inbound_count(),_game.active_count(),_game.killed()]
 	elif phase == Run.Phase.REPORT:
