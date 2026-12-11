@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -28,6 +28,10 @@
 
 [ext_resource type="Script" path="res://scripts/world/checkpoint_choice.gd" id="16_checkpoint_choice"]
 
+[ext_resource type="Script" path="res://scripts/world/valley_terrain.gd" id="17_valley"]
+[ext_resource type="Script" path="res://scripts/world/mountain_horizon.gd" id="18_ridges"]
+[ext_resource type="Script" path="res://scripts/world/solar_sky.gd" id="19_solar"]
+
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
 roughness = 1.0
@@ -52,6 +56,23 @@ size = 38.0
 [node name="BlockoutSun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-58, -28, 0)
 light_energy = 1.0
+
+[node name="ValleyEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="ValleyTerrain" type="Node3D" parent="."]
+position = Vector3(0, -0.08, 0)
+script = ExtResource("17_valley")
+cells = 64
+
+[node name="MountainHorizon" type="Node3D" parent="."]
+script = ExtResource("18_ridges")
+ridge_segments = 64
+
+[node name="SolarSky" type="Node3D" parent="." node_paths=PackedStringArray("world", "sun")]
+script = ExtResource("19_solar")
+world = NodePath("../ValleyEnvironment")
+sun = NodePath("../BlockoutSun")
+hour = 10.0
 
 [node name="RyokanObjective" parent="." instance=ExtResource("2_home")]
 
