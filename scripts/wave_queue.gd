@@ -1,0 +1,63 @@
+extends RefCounted
+## Seeded encounter deck. RunController owns timing and calls only on simulation ticks.
+const MAX_WAVE_UNITS := 8192
+var _encounter := 0
+var _deck: Array[Dictionary] = []
+var _cursor := 0
+var _cap := 0
+var _active: Dictionary[int, bool] = {}
+
+func configure(seed_value: int, encounter: int, roles: Dictionary[StringName, int], lanes: Array[StringName], cap: int) -> bool:
+	if encounter <= _encounter or cap < 1 or lanes.is_empty() or roles.is_empty() or (_encounter > 0 and not is_clear()):
+		return false
+	var canonical_lanes := lanes.duplicate()
+	canonical_lanes.sort()
+	for i in range(canonical_lanes.size()):
+		if canonical_lanes[i].is_empty() or (i > 0 and canonical_lanes[i] == canonical_lanes[i - 1]):
+			return false
+	var canonical_roles := roles.keys()
+	canonical_roles.sort()
+	var total := 0
+	for role in canonical_roles:
+		if role.is_empty() or roles[role] < 1 or roles[role] > MAX_WAVE_UNITS - total:
+			return false
+		total += roles[role]
+	var mix: Array[StringName] = []
+	for role in canonical_roles:
+		for _i in range(roles[role]):
+			mix.append(role)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in range(mix.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var role := mix[i]
+		mix[i] = mix[j]
+		mix[j] = role
+	_deck.clear()
+	for i in range(mix.size()):
+		_deck.append({&"id": i + 1, &"role": mix[i], &"lane": canonical_lanes[rng.randi_range(0, canonical_lanes.size() - 1)]})
+	_cursor = 0
+	_encounter = encounter
+	_cap = cap
+	return true
+
+func take_ready(limit: int) -> Array[Dictionary]:
+	var batch: Array[Dictionary] = []
+	for _i in range(maxi(0, mini(limit, mini(pending_count(), _cap - active_count())))):
+		var actor := _deck[_cursor]
+		_cursor += 1
+		_active[actor.id] = true
+		batch.append(actor.duplicate())
+	return batch
+
+func resolve(encounter: int, actor_id: int) -> bool:
+	return encounter == _encounter and _active.erase(actor_id)
+
+func pending_count() -> int:
+	return _deck.size() - _cursor
+
+func active_count() -> int:
+	return _active.size()
+
+func is_clear() -> bool:
+	return _encounter > 0 and pending_count() == 0 and active_count() == 0
