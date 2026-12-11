@@ -1,0 +1,23 @@
+extends Node3D
+## Use the native battlefield geometry to frame startup, not authored fixture points.
+const Tactical := preload("res://scripts/camera/tactical_camera.gd")
+
+func _ready() -> void:
+	var camera := $BootstrapCamera as Tactical
+	var landmarks := PackedVector3Array()
+	var route := $NorthLane/NorthRoute as Path3D
+	for index in range(route.curve.point_count):
+		landmarks.append(route.to_global(route.curve.get_point_position(index)))
+	_append_bounds(landmarks, $NorthLane/Road)
+	for pad: MeshInstance3D in $NorthLane/Pads.get_children():
+		_append_bounds(landmarks, pad)
+	for part: MeshInstance3D in $RyokanObjective.get_children():
+		_append_bounds(landmarks, part)
+	if not camera.calibrate_home(landmarks, 16.0 / 9.0, 0.09):
+		push_error("Opening battlefield camera could not calibrate; keeping startup fallback pose.")
+	camera.make_current()
+
+func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
+	var bounds := mesh.get_aabb()
+	for corner in range(8):
+		landmarks.append(mesh.to_global(bounds.get_endpoint(corner)))

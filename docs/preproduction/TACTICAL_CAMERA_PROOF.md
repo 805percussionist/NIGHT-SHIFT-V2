@@ -11,3 +11,9 @@ godot --headless --path . --script tests/test_tactical_camera.gd
 ```
 
 The script directly checks Godot's projected points against the viewport at **960 × 540, 1280 × 720, and 1600 × 720** using only the provisional blueprint entrance, pad and gate points plus a representative 3 m silhouette. It also tests exact restoration after moving/rotating the camera and changing its projection and offsets, and verifies that invalid calibration leaves the previous home intact. None of the test points enter the shipped world. Mount this module and repeat the projection check plus real render after W01/W02 merge; do not mark W03 done based on this fixture alone.
+
+## Mounted opening verification (W03)
+
+The actual startup scene now uses the tactical camera. Its home is fitted from the native road and route, four complete pad bounds, and the ryokan geometry including the gate and roof. It preserves the existing static opening pose only as a fallback for failed calibration. It does not frame the whole expansion terrain.
+
+Godot 4.5.1: `--headless --path . --script tests/test_tactical_world.gd` proves framing of the real geometry at 960×540, 1280×720 and 1600×720, including exact home restore after moving and zooming. The rendered 1280×720 startup was inspected, including both pad columns and the ryokan roof. Standalone touch and cinema fixtures still pass, but their input/UI are separate W04/W05 integrations.
