@@ -1,6 +1,6 @@
 # Where to resume
 
-**Phase:** Vertical slice development. **Active next packet:** W08, Place wet road and lighting cues.
+**Phase:** Vertical slice development. **Active next packet:** W10, Lock the art-proof scene.
 
 **Playtest focus:** Polish and verify existing gameplay and visuals. Hold new features and progression.
 
@@ -17,6 +17,8 @@
 - F10: [Preproduction exit reviewed](../preproduction/EXIT_REVIEW.md); proof construction may begin.
 
 ## Next session, exact handoff
+
+[W08, W09, A05, and U02 desktop evidence](../preproduction/STARTER_LANE_READABILITY.md) is verified. W10 is ready for a reproducible, reviewable art-proof scene, not release sign-off.
 
 [W01 is verified in the startup scene](../preproduction/NORTH_LANE_PROOF.md). [W02 placed and rendered the objective](../preproduction/RYOKAN_OBJECTIVE_PROOF.md). [W03 is mounted and verified](../preproduction/TACTICAL_CAMERA_PROOF.md). [W04 touch routing](../preproduction/TACTICAL_CAMERA_PROOF.md) is verified on the opening scene. [W05 cinematic shots](../preproduction/TACTICAL_CAMERA_PROOF.md) are mounted and rendered. [W06 ingress and measured lane length](../preproduction/NORTH_INGRESS_PROOF.md) are verified. [C03 is mounted on the opening lane](../preproduction/WAVE_QUEUE_PROOF.md). [C02 and C04 are mounted and playtested](../preproduction/FIRST_PLAYABLE_DEFENSE.md). [C05 targeting](../preproduction/TOWER_TARGETING_PROOF.md) is verified. [C06 now offers Repeater, Precision, and Frost](../preproduction/TOWER_ROLES_PROOF.md). C07 and C08 are verified. [C09 recovery and two distinct opening paths](../preproduction/OPENING_RECOVERY_PROOF.md) are verified. [A01 asset ledger](../preproduction/ASSET_LEDGER.md) is verified; [A02 turret probe](../preproduction/TURRET_IMPORT_PROBE.md) is verified; the baked Arrow Tower is not approved for aiming. [C01 phase controller](../preproduction/RUN_CONTROLLER_PROOF.md) is verified off-scene; [C02](../preproduction/PLACEMENT_TRANSACTION_PROOF.md) now operates on the four real pads. The [C03 queue fixture](../preproduction/WAVE_QUEUE_PROOF.md) is verified on the native north route. [A03 infected motion proof](../preproduction/INFECTED_RIG_PROBE.md) is recorded separately from runtime crowd limits. [V01 audio routing and cue rights](../preproduction/AUDIO_CUE_MAP.md) are verified; V02 waits for W08. [U01 HUD boundary](../preproduction/HUD_PORT_PROOF.md) is verified without touching the visual HUD; U02 waits for W03. [A04 reusable materials](../preproduction/MATERIAL_LIBRARY_PROOF.md) and [A06 model fallbacks](../preproduction/VISUAL_FALLBACK_PROOF.md) have native render evidence. [W03 camera](../preproduction/TACTICAL_CAMERA_PROOF.md) is verified on the actual startup battlefield. [A07 grayscale tower tiers](../preproduction/TOWER_TIER_SILHOUETTES.md) and the [A09 resource-only export audit](../preproduction/ASSET_EXPORT_AUDIT.md) are verified. Respect parallel work and keep the approved boundary: no APK, no imported legacy project, no called-complete slice.
 

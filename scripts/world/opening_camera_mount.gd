@@ -4,6 +4,8 @@ const Tactical := preload("res://scripts/camera/tactical_camera.gd")
 const Run := preload("res://scripts/run_controller.gd")
 const Targeting := preload("res://scripts/world/tower_targeting.gd")
 var _opening_landmarks: PackedVector3Array
+var _selected_halo: MeshInstance3D
+var _selected_halo_material: StandardMaterial3D
 
 func _ready() -> void:
 	for id in [&"ProtectedHome",&"GateLeft",&"GateRight",&"WestScreen",&"EastScreen"]:
@@ -37,6 +39,7 @@ func _ready() -> void:
 		push_error("Opening encounter director could not bind to North Lane.")
 	if $FirstDefense.bind($RunController,$EncounterDirector,routes,pad_roots,camera):
 		$BattlefieldTouch.field_tapped.connect($FirstDefense.pick_pad)
+		_mount_selection_halo()
 		$DefenseControls.install($FirstDefense)
 		$RunCheckpoint.bind($FirstDefense)
 		$CheckpointChoice.bind($RunCheckpoint)
@@ -110,3 +113,41 @@ func _mount_pad_inlays(roots: Array[Node3D]) -> void:
 func _sync_neighborhood() -> void:
 	$VillageLandmarks.show_progress($SettlementGrowth.state.owns("shack"))
 	$VillageOutskirts.visible = $VillageLandmarks.previews_all()
+
+func _mount_selection_halo() -> void:
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.91
+	ring.outer_radius = 1.08
+	ring.rings = 24
+	ring.ring_segments = 6
+	_selected_halo_material = StandardMaterial3D.new()
+	_selected_halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_selected_halo = MeshInstance3D.new()
+	_selected_halo.name = "SelectedHalo"
+	_selected_halo.mesh = ring
+	_selected_halo.material_override = _selected_halo_material
+	_selected_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_selected_halo.hide()
+	add_child(_selected_halo)
+	$FirstDefense.changed.connect(_refresh_selection_halo)
+	$BattlefieldCinema.preview_changed.connect(func(_active: bool) -> void: _refresh_selection_halo())
+
+func _refresh_selection_halo() -> void:
+	var id: StringName = $FirstDefense.selected_pad()
+	var prep: bool = $RunController.phase == Run.Phase.PREP
+	if not prep or id.is_empty() or not $BootstrapCamera.is_current():
+		_selected_halo.hide()
+		return
+	var path := NodePath(id)
+	var pad := $NorthLane/Pads.get_node_or_null(path) as MeshInstance3D
+	if pad == null:
+		pad = $ExpansionFronts.pads.get_node_or_null(path) as MeshInstance3D
+	if pad == null or not pad.is_visible_in_tree():
+		_selected_halo.hide()
+		return
+	if _selected_halo.get_parent() != pad:
+		_selected_halo.reparent(pad,false)
+		_selected_halo.position = Vector3(0.0,pad.get_aabb().end.y+0.044,0.0)
+		_selected_halo.scale = Vector3(1.0,0.18,1.0)
+	_selected_halo_material.albedo_color = Color("#ffd492") if $FirstDefense.quote() != null else Color("#d3ffe4")
+	_selected_halo.show()
