@@ -1,8 +1,16 @@
-# Risk register
-High: hybrid architecture regression — require native Node3D actors and camera inspection.
-High: Android thermal/load limits — profile representative encounter on physical device.
-High: unlicensed assets in public repository — quarantine until verified.
-High: unbalanced progression — reproducible simulator plus playtest.
-Medium: parallel HUD conflicts — UI command/state contract, no shared-file edits without coordination.
-Medium: save corruption — atomic writes, backup, migration and interruption tests.
-All risks open; no evidence of mitigation yet.
+# V2 production risk register
+
+Owner means accountable role, not a claim that a contractor or a separate automation is active. All unresolved risks stay visible after preproduction. A status of partial is not release clearance.
+
+| ID | Priority | Risk | Accountable owner | Next check and evidence | Fallback / stop rule | Current evidence |
+|---|---|---|---|---|---|---|
+| R01 | High | Native 3D regresses into a legacy hybrid | Gameplay engineer | W01/W03: confirm route and pads are world-space nodes and the actual tactical camera stays a Camera3D. | Keep the last native scene; reject a 2D projection replacing gameplay coordinates. | Partial: [F05 native boot](preproduction/GODOT_BOOTSTRAP.md), not native gameplay verification. |
+| R02 | High | Camera, fog or HUD obscure pads, gate or threats | Environment and camera leads | W03/W09/Q04: capture the same lane at 16:9 and a wider ratio, in dusk and night; inspect entrance, gate, all pads and attack tells. | Restore orthographic tactical framing, reduce fog/glow, or hide noncritical HUD elements before adding more scenery. | Open; bootstrap framing is not evidence. |
+| R03 | High | Android import/export or signing blocks install | Build engineer and QA | Q06/Q07: record toolchain and revision; verify package ID, ABI, signature and reproducible install instructions. | Hold the APK; reproduce in a clean checkout, use a separate approved internal debug identity if signing is unavailable. Never release or expose credentials. | Partial: Godot 4.5.1 boots locally; no Android export or install. |
+| R04 | High | Device thermals, effects and horde density degrade play | Build engineer and QA | Q08: record physical-device timing and thermal notes against [F08](preproduction/DEVICE_TEST_MATRIX.md); test both readable day and combat settings. | Cap effects and active visual actors; preserve spawn accounting and lane readability. Unmeasured devices remain unsupported claims. | Open, three physical tiers untested. |
+| R05 | High | Asset is mislabeled or cannot be shipped | Asset engineer and art director | A01–A03: verify exact file hash, creator, license and dependencies before import; distinguish source redistribution from in-game use. | Quarantine or use project-authored neutral primitives; do not upload originals to the public repo without permission. | [F04 intake](preproduction/ASSET_INTAKE.md) identifies holds; no rights inferred. |
+| R06 | High | Cheaper opening dominates premium towers or progression stalls | Balance engineer | C10/Q10: compare two openings with route, target mix, rewards and leaks recorded; verify each has a practical reason to exist. | Keep experimental numbers out of the committed game balance; shorten the tuning slice and give Precision a measurable niche before adjusting cost. | Partial: [F07](preproduction/OPENING_BALANCE_PROBE.md) found no reason to pay 25 extra credits in modeled openings. |
+| R07 | High | Save corruption, duplicate awards or broken migrations lose progress | Gameplay engineer | C08/Q03: interrupted writes, corrupted primary, backup recovery, future schema rejection and reward replay tests. | Keep last good save; refuse destructive migration and disable affected persistence path until recovery is reliable. | [State contract](preproduction/STATE_CONTRACT.md) only, runtime still open. |
+| R08 | Medium | Two work streams change shared HUD/gameplay state | Producer and UI lead | Before edits: compare live head/path ownership; U01 checks UI events feed authoritative state, not parallel simulations. | Pause on path overlap, preserve both patches and rebase after coordination. Never force-push. | Separate work streams and no-overlap publishing verified on prior batches; risk remains active. |
+
+Revisit high risks at each production gate. Update with evidence and a tested fallback; the calendar never substitutes for a check.
