@@ -40,6 +40,9 @@ func _ready() -> void:
 		$BattlefieldCinema.preview_changed.connect($DefenseControls.set_cinematic)
 	else:
 		push_error("First defense loop could not bind.")
+	$SettlementGrowth.bind($RunController,$CampDressing)
+	$VillagePanel.bind($SettlementGrowth,$RunController)
+	$BattlefieldCinema.preview_changed.connect($VillagePanel.set_cinematic)
 
 func _append_bounds(landmarks: PackedVector3Array, mesh: MeshInstance3D) -> void:
 	var bounds := mesh.get_aabb()

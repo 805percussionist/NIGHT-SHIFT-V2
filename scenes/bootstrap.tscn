@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://scripts/world/defense_controls.gd" id="11_controls"]
 
 [ext_resource type="Script" path="res://scripts/world/expansion_fronts.gd" id="12_flanks"]
+
+[ext_resource type="Script" path="res://scripts/world/settlement_growth.gd" id="13_settlement"]
+[ext_resource type="Script" path="res://scripts/world/village_panel.gd" id="14_village"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -74,3 +77,10 @@ script = ExtResource("11_controls")
 
 [node name="ExpansionFronts" type="Node3D" parent="."]
 script = ExtResource("12_flanks")
+
+[node name="SettlementGrowth" type="Node3D" parent="."]
+script = ExtResource("13_settlement")
+
+[node name="VillagePanel" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("14_village")

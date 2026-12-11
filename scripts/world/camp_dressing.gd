@@ -5,6 +5,7 @@ const TIMBER := preload("res://assets/materials/timber.tres")
 const STONE := preload("res://assets/materials/paving.tres")
 var _groups: Dictionary[StringName, Array] = {}
 var _protected_strip_clear := true
+var _west_roof: Array[Transform3D] = []
 
 func _ready() -> void:
 	for side in [-1.0, 1.0]:
@@ -28,6 +29,7 @@ func _ready() -> void:
 			_cedar(trees[i], float(i) * 0.15 + 0.87)
 	_emit_batch(&"Timber", BoxMesh.new(), TIMBER)
 	_emit_batch(&"SteppingStone", BoxMesh.new(), STONE)
+	_west_roof.assign(_groups[&"Canvas"].slice(0,2))
 	_emit_batch(&"Canvas", BoxMesh.new(), _mat(Color("#887052")))
 	var glow := _mat(Color("#ffc784"))
 	glow.emission_enabled = true
@@ -81,3 +83,12 @@ func _mat(color: Color) -> StandardMaterial3D:
 	surface.albedo_color = color
 	surface.roughness = 0.93
 	return surface
+
+
+func set_west_canvas_hidden(value: bool) -> void:
+	var canvas := $Canvas as MultiMeshInstance3D
+	for i in range(_west_roof.size()):
+		var place := _west_roof[i]
+		if value:
+			place.basis = place.basis.scaled_local(Vector3.ONE*0.001)
+		canvas.multimesh.set_instance_transform(i,place)
