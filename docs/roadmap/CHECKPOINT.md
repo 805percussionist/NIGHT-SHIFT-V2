@@ -1,16 +1,17 @@
 # Where to resume
 
-**Phase:** Preproduction. **Active next packet:** F05, Bootstrap a clean Godot project.
+**Phase:** Preproduction. **Active next packet:** F07, Write the provisional balance model.
 
 - F01: Independent V2 repository baseline verified at `d5539e9`.
 - F02: [Approved requirements reconciled](../preproduction/BLUEPRINT_RECONCILIATION.md).
 - F03: [First native 3D proof and slice written](../preproduction/SLICE_DESIGN.md).
 - F04: [Eight candidate files verified by hash](../preproduction/ASSET_INTAKE.md). No V2 import is implied.
+- F05: [Native landscape Godot boot proven](../preproduction/GODOT_BOOTSTRAP.md) from an asset-free clean checkout.
 - F06: [State and transaction contract written](../preproduction/STATE_CONTRACT.md).
 
 ## Next session, exact handoff
 
-Open F05 in [Foundation](01-foundation.md). On this repo only, add a minimal Godot 4.5.1 landscape project, a native Node3D scene and Camera3D, plus a render-independent boot assertion. Reproduce from a clean checkout; record the engine version, exact command and result. Don't bundle third-party assets, export an APK or call it a playable slice. F07 (comparative opening-balance evidence), F08 (device matrix), and F09 (risk owners and mitigations) are still open; F10 blocks moving beyond preproduction.
+Open F07 in [Foundation](01-foundation.md). Reuse the existing balance model and compare at least two documented opening builds with repeatable inputs and pass conditions. F08 (device matrix) and F09 (risk owners and mitigations) can proceed independently once their owners are clear; F10 still blocks moving beyond preproduction. The native boot is not a playable slice or an Android export.
 
 Update [progress.json](progress.json) when a result changes, keep this front page and the actual record aligned, and run `python3 tools/roadmap_check.py` before committing. Do not edit completed packets to manufacture completion. A blocker must name what would unblock it.
 

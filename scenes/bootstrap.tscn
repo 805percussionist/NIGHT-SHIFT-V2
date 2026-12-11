@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="Bootstrap" type="Node3D"]
+
+[node name="BootstrapCamera" type="Camera3D" parent="."]
+position = Vector3(0, 8, 10)
+rotation_degrees = Vector3(-38, 0, 0)
+projection = 1
+current = true
+size = 16.0
