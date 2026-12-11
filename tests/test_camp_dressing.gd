@@ -28,7 +28,7 @@ func _run() -> void:
 				printerr("dressing overlaps protected road/pad strip: ", batch.name, " ", i, " ", pose)
 				quit(1)
 				return
-	if camp.get_child_count() != 6 or total != 66 or not camp.get_node("Timber").material_override.albedo_texture or not camp.get_node("SteppingStone").material_override.albedo_texture:
+	if camp.get_child_count() != 8 or total != 114 or not camp.get_node("Timber").material_override.albedo_texture or not camp.get_node("SteppingStone").material_override.albedo_texture:
 		printerr("unexpected camp layout or unloaded registered material")
 		quit(1)
 		return
@@ -43,5 +43,5 @@ func _run() -> void:
 		if root.get_texture().get_image().save_png(args[0]) != OK:
 			quit(1)
 			return
-	print("Camp PASS: 66 dressing pieces in six batches; registered surfaces; corridor and pads clear.")
+	print("Camp PASS: 114 dressing pieces in eight batches; registered surfaces; corridor and pads clear.")
 	quit()

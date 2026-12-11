@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/north_lane.tscn" id="1_lane"]
 
@@ -31,6 +31,12 @@
 [ext_resource type="Script" path="res://scripts/world/valley_terrain.gd" id="17_valley"]
 [ext_resource type="Script" path="res://scripts/world/mountain_horizon.gd" id="18_ridges"]
 [ext_resource type="Script" path="res://scripts/world/solar_sky.gd" id="19_solar"]
+
+[ext_resource type="Script" path="res://scripts/world/ryokan_detail.gd" id="20_ryokan"]
+
+[ext_resource type="Script" path="res://scripts/world/village_outskirts.gd" id="21_outskirts"]
+
+[ext_resource type="Script" path="res://scripts/world/village_landmarks.gd" id="22_landmarks"]
 
 [sub_resource type="StandardMaterial3D" id="ExpansionTerrain"]
 albedo_color = Color(0.17, 0.22, 0.2, 1)
@@ -79,6 +85,15 @@ hour = 10.0
 [node name="ExpansionGround" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.024, 0)
 mesh = SubResource("ExpansionPlane")
+
+[node name="VillageLandmarks" type="Node3D" parent="."]
+script = ExtResource("22_landmarks")
+
+[node name="VillageOutskirts" type="Node3D" parent="."]
+script = ExtResource("21_outskirts")
+
+[node name="RyokanDetail" type="Node3D" parent="."]
+script = ExtResource("20_ryokan")
 
 [node name="CampDressing" type="Node3D" parent="."]
 script = ExtResource("3_camp")

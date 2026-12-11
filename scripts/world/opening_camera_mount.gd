@@ -32,6 +32,7 @@ func _ready() -> void:
 	$BattlefieldCinema.preview_changed.connect($ExpansionFronts.set_cinematic)
 	$RunController.phase_changed.connect(_unlock_expansion)
 	var pad_roots: Array[Node3D] = [$NorthLane/Pads,$ExpansionFronts.pads]
+	_mount_pad_inlays(pad_roots)
 	if not $EncounterDirector.bind($RunController, routes):
 		push_error("Opening encounter director could not bind to North Lane.")
 	if $FirstDefense.bind($RunController,$EncounterDirector,routes,pad_roots,camera):
@@ -79,3 +80,25 @@ func _refresh_front_signs(_before: int, after: int) -> void:
 	$NorthLane/NorthRoute/Ingress.set_preview_count(counts.get(&"north",-1))
 	for id in $ExpansionFronts.routes:
 		$ExpansionFronts.routes[id].get_node("Ingress").set_preview_count(counts.get(id,-1))
+
+
+
+func _mount_pad_inlays(roots: Array[Node3D]) -> void:
+	var mark := TorusMesh.new()
+	mark.inner_radius = 0.56
+	mark.outer_radius = 0.66
+	mark.rings = 16
+	mark.ring_segments = 6
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#efd5a2")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for group in roots:
+		for pad: MeshInstance3D in group.get_children():
+			var inlay := MeshInstance3D.new()
+			inlay.name = "BuildInlay"
+			inlay.mesh = mark
+			inlay.material_override = material
+			inlay.scale = Vector3(1.0,0.20,1.0)
+			inlay.position.y = pad.get_aabb().end.y + 0.02
+			inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pad.add_child(inlay)

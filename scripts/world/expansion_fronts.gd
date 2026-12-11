@@ -1,6 +1,7 @@
 extends Node3D
 ## Native 3D road blockout: mirrored approaches meet the starter road at the gate.
 const Sign := preload("res://scripts/world/ingress_marker.gd")
+const PAVING := preload("res://assets/materials/road_paving.tres")
 var routes: Dictionary[StringName, Path3D] = {}
 var pads: Node3D
 
@@ -8,9 +9,7 @@ func _ready() -> void:
 	pads = Node3D.new()
 	pads.name = "Pads"
 	add_child(pads)
-	var paving := StandardMaterial3D.new()
-	paving.albedo_color = Color("#726354")
-	paving.roughness = 0.93
+	var paving := PAVING
 	var cast_stone := StandardMaterial3D.new()
 	cast_stone.albedo_color = Color("#4c738b")
 	for side in [-1.0,1.0]:

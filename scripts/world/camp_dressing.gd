@@ -27,6 +27,17 @@ func _ready() -> void:
 			Vector3(side*12.9,0,-10.9), Vector3(side*15.4,0,-4.5)]
 		for i in range(trees.size()):
 			_cedar(trees[i], float(i) * 0.15 + 0.87)
+		for j in range(12):
+			var band := float(j)
+			var at := Vector3(side*(8.9+float(j%4)*2.1),0,-29.5+band*2.45)
+			var spread := 0.65+0.17*float(j%5)
+			_part(&"Understory",at+Vector3(0,0.20,0),Vector3(1.38,0.57,1.03)*spread)
+			_part(&"Boulder",at+Vector3(0.51,0.12,0.44),Vector3(0.86,0.39,0.62)*spread)
+	var shrub := SphereMesh.new()
+	shrub.radial_segments = 8
+	shrub.rings = 4
+	_emit_batch(&"Understory",shrub,_mat(Color("#566650")))
+	_emit_batch(&"Boulder",shrub,_mat(Color("#545953")))
 	_emit_batch(&"Timber", BoxMesh.new(), TIMBER)
 	_emit_batch(&"SteppingStone", BoxMesh.new(), STONE)
 	_west_roof.assign(_groups[&"Canvas"].slice(0,2))

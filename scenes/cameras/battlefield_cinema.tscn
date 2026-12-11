@@ -1,19 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/camera/battlefield_cinema.gd" id="1_cinema"]
-
-[sub_resource type="Environment" id="PreviewFill"]
-ambient_light_source = 2
-ambient_light_color = Color(0.64, 0.72, 0.85, 1)
-ambient_light_energy = 0.47
 
 [node name="BattlefieldCinema" type="Node"]
 script = ExtResource("1_cinema")
 
 [node name="Lens" type="Camera3D" parent="."]
-environment = SubResource("PreviewFill")
 near = 0.12
-far = 210.0
+far = 820.0
 
 [node name="Shots" type="Node3D" parent="."]
 

@@ -2,16 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/world/ingress_marker.gd" id="1_ingress"]
 
-[sub_resource type="StandardMaterial3D" id="Road"]
-albedo_color = Color(0.44, 0.35, 0.25, 1)
-roughness = 0.9
+[ext_resource type="Material" path="res://assets/materials/road_paving.tres" id="2_paving"]
 
 [sub_resource type="StandardMaterial3D" id="Pad"]
 albedo_color = Color(0.28, 0.43, 0.54, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="RoadMesh"]
-material = SubResource("Road")
+material = ExtResource("2_paving")
 size = Vector3(4, 0.08, 29)
 
 [sub_resource type="BoxMesh" id="PadMesh"]
