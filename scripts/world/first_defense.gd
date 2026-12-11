@@ -57,6 +57,9 @@ var _killed := 0
 var _breached := 0
 var _wave_spent := 0
 var _wave_repaired := 0
+var _wave_damage := 0
+var _wave_initial_gate := 100
+var _wave_total := 0
 var _last_report: Dictionary = {}
 var _restored := false
 var _resume_pending := false
@@ -214,6 +217,9 @@ func deploy() -> bool:
 		return false
 	_killed = 0
 	_breached = 0
+	_wave_damage = 0
+	_wave_initial_gate = home_health()
+	_wave_total = plan.total
 	for tower in _towers.values():
 		tower.cooldown = 0
 	changed.emit()
@@ -313,7 +319,9 @@ func _tick(_seed: int, tick: int) -> void:
 			continue
 		tower.cooldown = tower.fire_ticks
 		tower.firing_head.fire(target.follower.global_position)
-		target.hp -= Roles.damage_against(tower.role,tower.damage,target.armor)
+		var impact := Roles.damage_against(tower.role,tower.damage,target.armor)
+		_wave_damage += mini(target.hp,impact)
+		target.hp -= impact
 		target.slow_ticks = maxi(target.slow_ticks,tower.chill_ticks)
 		if target.hp <= 0 and _director.resolve(target.wave,target.id):
 			_killed += 1
@@ -377,7 +385,10 @@ func _phase_changed(_before: int, after: int) -> void:
 
 func _record_report(earned: int) -> void:
 	_last_report = {"wave":run.wave, "earned":earned, "spent":_wave_spent,
-		"repaired":_wave_repaired, "stopped":_killed, "breached":_breached, "gate":home_health()}
+		"repaired":_wave_repaired, "stopped":_killed, "breached":_breached, "gate":home_health(),
+		"seconds":run.encounter_tick*Run.STEP_SECONDS,"net":earned-_wave_spent,
+		"damage":_wave_damage,"gate_loss":_wave_initial_gate-home_health(),
+		"unresolved":maxi(0,_wave_total-_killed-_breached),"cleared":run.phase==Run.Phase.REPORT}
 
 
 func checkpoint_snapshot() -> Dictionary:
