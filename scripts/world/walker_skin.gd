@@ -35,14 +35,18 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 		return null
 	var to_local := rig.global_transform.affine_inverse()
 	var bounds := AABB()
+	var mesh_count := 0
 	for node in rig.find_children("*","MeshInstance3D",true,false):
 		var skinned := node as MeshInstance3D
+		if skinned.mesh == null:
+			continue
+		mesh_count += 1
 		var box := to_local * skinned.global_transform * skinned.get_aabb()
 		bounds = bounds.merge(box) if bounds.has_volume() else box
 		skinned.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skinned.lod_bias = 0.75
 		skinned.material_overlay = readability
-	if bounds.size.y < 0.01:
+	if mesh_count == 0 or not bounds.has_volume() or bounds.size.y < 0.01:
 		rig.free()
 		return null
 	var factor := 1.72/bounds.size.y
