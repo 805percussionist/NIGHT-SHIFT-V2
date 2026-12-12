@@ -11,6 +11,26 @@ static func readability_material() -> ShaderMaterial:
 	material.shader = MOON_RIM
 	return material
 
+static var _infected_materials: Dictionary = {}
+
+# Share non-destructive material variants across stock infected instances.
+static func _harmonize_stock(mesh: MeshInstance3D) -> void:
+	if mesh.material_override != null:
+		return
+	for i in range(mesh.mesh.get_surface_count()):
+		var original := mesh.get_active_material(i) as StandardMaterial3D
+		if original == null or original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			continue
+		if not _infected_materials.has(original):
+			var variant := original.duplicate() as StandardMaterial3D
+			var c := variant.albedo_color
+			var gray := c.get_luminance()
+			var muted := c.lerp(Color(gray, gray, gray, c.a), 0.12)
+			variant.albedo_color = Color(muted.r * 0.94, muted.g * 0.95, muted.b * 0.91, c.a)
+			variant.roughness = maxf(variant.roughness, 0.48)
+			_infected_materials[original] = variant
+		mesh.set_surface_override_material(i, _infected_materials[original])
+
 static var _contact_mesh: PlaneMesh
 static var _contact_material: ShaderMaterial
 
@@ -46,6 +66,8 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 		skinned.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skinned.lod_bias = 0.75
 		skinned.material_overlay = readability
+		if not hollow:
+			_harmonize_stock(skinned)
 	if mesh_count == 0 or not bounds.has_volume() or bounds.size.y < 0.01:
 		rig.free()
 		return null
