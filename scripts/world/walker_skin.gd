@@ -64,13 +64,17 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 
 static func update_heading(follower: PathFollow3D, rig: Node3D, speed: float) -> void:
 	var route := follower.get_parent() as Path3D
+	if route == null or route.curve == null or not is_instance_valid(rig):
+		return
 	var at := follower.progress
 	var ahead := route.curve.sample_baked(at+0.37)-route.curve.sample_baked(maxf(0,at-0.08))
 	if ahead.length_squared() > 0.001:
 		# Imported figure faces +Z; rotate only its visual root toward the path.
 		rig.rotation.y = atan2(ahead.x,ahead.z)
-	var player := rig.get_meta(&"walk_player") as AnimationPlayer
-	player.speed_scale = speed * (1.45 if rig.get_meta(&"hollow_pilot",false) else 1.0)
+	var player := rig.get_meta(&"walk_player", null) as AnimationPlayer
+	if not is_instance_valid(player):
+		return
+	player.speed_scale = maxf(0.0, speed) * (1.45 if rig.get_meta(&"hollow_pilot",false) else 1.0)
 
 static func _mount_contact(follower: PathFollow3D) -> void:
 	if _contact_mesh == null:
