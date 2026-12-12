@@ -29,6 +29,10 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 		rig.free()
 		return null
 	var player := players[0] as AnimationPlayer
+	var walk := player.get_animation(&"Walk")
+	if walk == null or walk.length <= 0.0:
+		rig.free()
+		return null
 	var to_local := rig.global_transform.affine_inverse()
 	var bounds := AABB()
 	for node in rig.find_children("*","MeshInstance3D",true,false):
@@ -45,9 +49,9 @@ static func _mount_skin(follower: PathFollow3D, visual_id: int, skin: PackedScen
 	rig.scale *= factor
 	var center := bounds.get_center()
 	rig.position = -Vector3(center.x,bounds.position.y,center.z)*factor
-	player.get_animation(&"Walk").loop_mode = Animation.LOOP_LINEAR
+	walk.loop_mode = Animation.LOOP_LINEAR
 	player.play(&"Walk")
-	player.seek(float(visual_id%7)/7.0*player.get_animation(&"Walk").length,true)
+	player.seek(float(visual_id%7)/7.0*walk.length,true)
 	rig.set_meta(&"walk_player",player)
 	rig.set_meta(&"hollow_pilot",hollow)
 	_mount_contact(follower)
